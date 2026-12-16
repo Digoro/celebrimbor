@@ -1,0 +1,26 @@
+[
+  {
+    "id": "bifrost",
+    "name": "Bifrost",
+    "tagline": "Alt+Tab 확장",
+    "description": "실시간 미리보기 · 제목만 보기 · 라이트/다크",
+    "repo": "Digoro/bifrost",
+    "color": ["#2530F5", "#9AA3FF"]
+  },
+  {
+    "id": "gorae",
+    "name": "Gorae",
+    "tagline": "Docker 엔진 매니저",
+    "description": "설치만으로 끝나는 Windows용 도커",
+    "repo": "Digoro/gorae",
+    "color": ["#0FC2A8", "#7BE8D6"]
+  },
+  {
+    "id": "wally",
+    "name": "Wally",
+    "tagline": "작업 관리자",
+    "description": "포트·파일 점유 프로세스, 사용 이력까지",
+    "repo": "Digoro/wally",
+    "color": ["#FF3D63", "#FF9AAE"]
+  }
+]
