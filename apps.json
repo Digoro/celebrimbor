@@ -3,24 +3,51 @@
     "id": "bifrost",
     "name": "Bifrost",
     "tagline": "Alt+Tab 확장",
-    "description": "실시간 미리보기 · 제목만 보기 · 라이트/다크",
+    "description": "떠 있는 창만 골라, 미리 보고 바로 전환.",
     "repo": "Digoro/bifrost",
-    "color": ["#2530F5", "#9AA3FF"]
+    "color": ["#2530F5", "#9AA3FF"],
+    "screen": "assets/apps/bifrost/screen.webp",
+    "screenAlt": "Bifrost 전환 화면 (다크, 실시간 미리보기)",
+    "features": [
+      "최소화한 창은 빼고, 지금 보이는 창만 실시간 미리보기로",
+      "미리보기 · 앱 아이콘 · 제목만, 창이 많아지면 자동으로 축소",
+      "전환 중 바로 검색(한글 가능), 창 닫기와 최소화까지",
+      "단축키 직접 지정, 라이트·다크 테마",
+      "설치 없이 약 270KB 실행 파일 하나"
+    ]
   },
   {
     "id": "gorae",
     "name": "Gorae",
     "tagline": "Docker 엔진 매니저",
-    "description": "설치만으로 끝나는 Windows용 도커",
+    "description": "Docker Desktop 없이, Windows에서 Docker를.",
     "repo": "Digoro/gorae",
-    "color": ["#0FC2A8", "#7BE8D6"]
+    "color": ["#0FC2A8", "#7BE8D6"],
+    "screen": "assets/apps/gorae/screen.webp",
+    "screenAlt": "Gorae 컨테이너 화면",
+    "features": [
+      "설치 한 번으로 전용 WSL2에 Docker 엔진 준비, 관리자 권한 불필요",
+      "컨테이너·이미지·볼륨을 Compose 프로젝트별로 관리",
+      "터미널의 docker, docker compose는 그대로",
+      "Windows 경로를 WSL 경로로 자동 변환, 한글·공백 경로도 가능",
+      "프록시와 CA 인증서 설정, 진단 정보 한 번에 복사"
+    ]
   },
   {
     "id": "wally",
     "name": "Wally",
     "tagline": "작업 관리자",
-    "description": "포트·파일 점유 프로세스, 사용 이력까지",
+    "description": "프로세스부터 포트, 파일 점유, 기록까지.",
     "repo": "Digoro/wally",
-    "color": ["#FF3D63", "#FF9AAE"]
+    "color": ["#FF3D63", "#FF9AAE"],
+    "screen": "assets/apps/wally/screen.webp",
+    "screenAlt": "Wally 프로세스 화면",
+    "features": [
+      "프로세스별 CPU·메모리·디스크·GPU, 같은 프로그램은 묶어서",
+      "어떤 프로세스가 어느 포트를 열고 있는지",
+      "파일을 끌어다 놓으면 그 파일을 잡고 있는 프로세스 찾기",
+      "1시간·24시간·7일 기록과 자원을 많이 쓴 프로세스 순위",
+      "설치 없이 exe 하나, 모든 데이터는 내 PC에만"
+    ]
   }
 ]

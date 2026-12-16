@@ -18,7 +18,7 @@ h1{margin:0;font-size:clamp(56px,11.7vw,168px);line-height:1;word-break:keep-all
 .hero p{margin:48px 0 0;font-size:clamp(17px,1.5vw,21px);line-height:1.7;color:var(--mute);max-width:720px}
 .eyebrow{font-size:15px;color:var(--dim);letter-spacing:.06em;margin-bottom:20px}
 .row{display:grid;grid-template-columns:90px 120px 1fr 1fr 190px;align-items:center;gap:24px;padding:36px 0;border-top:1px solid var(--line);transition:background .2s}
-.row:hover{background:rgba(255,255,255,.02)}
+
 .idx{font-size:20px;color:var(--dim)}
 .row img{width:84px;height:84px;display:block}
 .name{font-size:clamp(40px,4.7vw,68px);line-height:1}
@@ -31,6 +31,15 @@ h1{margin:0;font-size:clamp(56px,11.7vw,168px);line-height:1;word-break:keep-all
 .row.next .t{font-size:18px}
 footer{margin-top:auto;padding-top:36px;padding-bottom:36px;display:flex;justify-content:space-between;font-size:13px;color:var(--dim)}
 .tools{padding-bottom:96px}
+
+.app{border-top:1px solid var(--line);padding-bottom:56px}
+.app .row{border-top:0}
+.detail{display:grid;grid-template-columns:1.5fr 1fr;gap:48px;align-items:center;padding-left:234px}
+.shot{margin:0}
+.shot img{width:100%;height:auto;display:block;border-radius:16px;border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.feat{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:18px}
+.feat li{word-break:keep-all;position:relative;padding-left:22px;font-size:16px;line-height:1.6;color:#C9D4D8}
+.feat li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--c)}
 @media(max-width:900px){
  .top,main,footer{padding-left:24px;padding-right:24px}
  .hero{padding:96px 0 80px}
@@ -42,6 +51,8 @@ footer{margin-top:auto;padding-top:36px;padding-bottom:36px;display:flex;justify
  .row .info,.row .btn{grid-column:2}
  .btn{justify-self:start;margin-top:8px}
  .row.next{grid-template-columns:56px 1fr}
+ .detail{grid-template-columns:1fr;gap:28px;padding-left:0}
+ .app{padding-bottom:40px}
  .row.next .idx{display:block;grid-row:auto}
  .row.next .plus{display:none}
  .glow{width:520px;height:520px;margin-left:-260px;top:-240px}
