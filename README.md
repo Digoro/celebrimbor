@@ -23,22 +23,3 @@ Celebrimbor는 작은 도구들을 한곳에 모은 패밀리 사이트입니다
 | [Wally](https://github.com/Digoro/wally) | 작업 관리자 |
 
 앞으로도 앱이 계속 추가됩니다.
-
-## 앱 추가하는 법
-1. `assets/apps/<id>/mark.svg`에 마크를 넣습니다.
-2. `apps.json`에 항목을 추가합니다.
-
-```json
-{ "id": "name", "name": "Name", "tagline": "한 줄 소개", "description": "부연 설명",
-  "repo": "Digoro/name", "color": ["#진한색", "#연한색"] }
-```
-
-3. `main`에 푸시하면 사이트에 반영됩니다.
-
-## 로컬 미리보기
-```
-python -m http.server
-```
-
-## 글꼴
-Outfit(SIL OFL 1.1)을 `assets/fonts/`에 포함합니다.
