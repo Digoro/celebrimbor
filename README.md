@@ -1,8 +1,8 @@
 <h1 align="center">Celebrimbor</h1>
 
 <p align="center">
-  꼭 필요한 기능만 담아 가볍게 만들고,<br>
-  쓸수록 쓸모 있도록 끝까지 다듬습니다.
+  <b>Built, not explained.</b><br>
+  설명하지 않고, 만듭니다.
 </p>
 
 <p align="center">
