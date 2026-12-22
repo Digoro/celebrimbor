@@ -5,7 +5,10 @@
     "tagline": "Alt+Tab 확장",
     "description": "떠 있는 창만 골라, 미리 보고 바로 전환.",
     "repo": "Digoro/bifrost",
-    "color": ["#2530F5", "#9AA3FF"],
+    "color": [
+      "#2530F5",
+      "#9AA3FF"
+    ],
     "screen": "assets/apps/bifrost/screen.webp",
     "screenAlt": "Bifrost 전환 화면 (다크, 실시간 미리보기)",
     "features": [
@@ -17,14 +20,17 @@
     ]
   },
   {
-    "id": "gorae",
-    "name": "Gorae",
+    "id": "beluga",
+    "name": "Beluga",
     "tagline": "Docker 엔진 매니저",
     "description": "Docker Desktop 없이, Windows에서 Docker를.",
     "repo": "Digoro/gorae",
-    "color": ["#0FC2A8", "#7BE8D6"],
-    "screen": "assets/apps/gorae/screen.webp",
-    "screenAlt": "Gorae 컨테이너 화면",
+    "color": [
+      "#0FC2A8",
+      "#7BE8D6"
+    ],
+    "screen": "assets/apps/beluga/screen.webp",
+    "screenAlt": "Beluga 컨테이너 화면",
     "features": [
       "설치 한 번으로 전용 WSL2에 Docker 엔진 준비, 관리자 권한 불필요",
       "컨테이너·이미지·볼륨을 Compose 프로젝트별로 관리",
@@ -39,7 +45,10 @@
     "tagline": "작업 관리자",
     "description": "프로세스부터 포트, 파일 점유, 기록까지.",
     "repo": "Digoro/wally",
-    "color": ["#FF3D63", "#FF9AAE"],
+    "color": [
+      "#FF3D63",
+      "#FF9AAE"
+    ],
     "screen": "assets/apps/wally/screen.webp",
     "screenAlt": "Wally 프로세스 화면",
     "features": [
