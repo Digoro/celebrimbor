@@ -9,13 +9,17 @@
       "#2530F5",
       "#9AA3FF"
     ],
-    "screen": "assets/apps/bifrost/screen.webp",
-    "screenAlt": "Bifrost 전환 화면 (다크, 실시간 미리보기)",
+    "fg": "#fff",
+    "ink": "#2530F5",
+    "path": "M8 76 A42 42 0 0 1 92 76 H72 A22 22 0 0 0 28 76",
+    "transform": "translate(0,-5)",
+    "screens": [
+      "assets/apps/bifrost/screen.webp"
+    ],
+    "screenAlt": "Bifrost 전환 화면",
     "features": [
       "최소화한 창은 빼고, 지금 보이는 창만 실시간 미리보기로",
-      "미리보기 · 앱 아이콘 · 제목만, 창이 많아지면 자동으로 축소",
       "전환 중 바로 검색(한글 가능), 창 닫기와 최소화까지",
-      "단축키 직접 지정, 라이트·다크 테마",
       "설치 없이 약 270KB 실행 파일 하나"
     ]
   },
@@ -29,14 +33,18 @@
       "#0FC2A8",
       "#7BE8D6"
     ],
-    "screen": "assets/apps/beluga/screen.webp",
+    "fg": "#10272E",
+    "ink": "#0FC2A8",
+    "path": "M12 40 C12 68 36 80 56 72 C70 66 78 56 80 38 M80 38 L68 24 M80 38 L92 26",
+    "transform": "",
+    "screens": [
+      "assets/apps/beluga/screen.webp"
+    ],
     "screenAlt": "Beluga 컨테이너 화면",
     "features": [
       "설치 한 번으로 전용 WSL2에 Docker 엔진 준비, 관리자 권한 불필요",
       "컨테이너·이미지·볼륨을 Compose 프로젝트별로 관리",
-      "터미널의 docker, docker compose는 그대로",
-      "Windows 경로를 WSL 경로로 자동 변환, 한글·공백 경로도 가능",
-      "프록시와 CA 인증서 설정, 진단 정보 한 번에 복사"
+      "터미널의 docker, docker compose는 그대로"
     ]
   },
   {
@@ -49,36 +57,43 @@
       "#FF3D63",
       "#FF9AAE"
     ],
-    "screen": "assets/apps/wally/screen.webp",
+    "fg": "#10272E",
+    "ink": "#FF3D63",
+    "path": "M14 26 L34 78 L50 36 L66 78 L86 26",
+    "transform": "translate(50 51) skewX(-10) translate(-50 -51)",
+    "screens": [
+      "assets/apps/wally/screen.webp"
+    ],
     "screenAlt": "Wally 프로세스 화면",
     "features": [
       "프로세스별 CPU·메모리·디스크·GPU, 같은 프로그램은 묶어서",
-      "어떤 프로세스가 어느 포트를 열고 있는지",
-      "파일을 끌어다 놓으면 그 파일을 잡고 있는 프로세스 찾기",
-      "1시간·24시간·7일 기록과 자원을 많이 쓴 프로세스 순위",
-      "설치 없이 exe 하나, 모든 데이터는 내 PC에만"
+      "어느 프로세스가 포트를 열었는지, 어떤 프로세스가 이 파일을 잡고 있는지",
+      "1시간·24시간·7일 기록과 자원을 많이 쓴 프로세스 순위"
     ]
   },
   {
     "id": "myorb",
-    "name": "myorb",
+    "name": "Myorb",
     "tagline": "클립보드 기록 관리",
     "description": "복사한 건 남기고, 어디서 복사했는지도 기억합니다.",
-    "repo": "Digoro/myorb",
-    "status": "soon",
+    "repo": "Digoro/Myorb",
     "color": [
       "#F08A2E",
       "#FFDD8A"
     ],
-    "screen": "assets/apps/myorb/screen.webp",
-    "screenAlt": "myorb 기록 화면 시안",
-    "screenNote": "디자인 시안 화면",
+    "fg": "#10272E",
+    "ink": "#F08A2E",
+    "path": "M10 50 A40 40 0 1 0 90 50 A40 40 0 1 0 10 50 M31.3 46.7 A19 19 0 0 1 46.7 31.3",
+    "transform": "",
+    "screens": [
+      "assets/apps/myorb/history.webp",
+      "assets/apps/myorb/picker.webp"
+    ],
+    "screenAlt": "Myorb 전체 기록과 클립보드 창",
     "features": [
-      "복사한 내용을 자동으로 저장하고, 필요할 때 다시 불러 붙여넣기",
-      "저장할 때 어느 앱, 어느 창, 어느 웹 주소에서 복사했는지 출처까지 함께 기록",
-      "\"출처로 돌아가기\"로 복사한 그 자리를 바로 열기",
-      "내용, 앱, 창 제목으로 검색, 초성 검색도 가능",
-      "비밀 값은 알아서 감지해 잠시 뒤 삭제, 기록은 암호화해서 저장"
+      "텍스트·이미지·파일 경로를 저장하고, 1–9 번호로 바로 붙여넣기",
+      "어느 앱, 어느 창, 어느 웹 주소에서 복사했는지 함께 기록",
+      "한글 초성 검색(ㅎㅇㄹ → 회의록), 라벨과 고정"
     ]
   }
 ]

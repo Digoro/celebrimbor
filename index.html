@@ -4,30 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Celebrimbor</title>
-<meta name="description" content="Built, not explained. 설명하지 않고, 만듭니다.">
+<meta name="description" content="Built, not explained. 설명이 필요 없도록 만든, 작은 Windows 앱들.">
 <meta property="og:title" content="Celebrimbor">
-<meta property="og:description" content="Built, not explained. 설명하지 않고, 만듭니다.">
+<meta property="og:description" content="Built, not explained. 설명이 필요 없도록 만든, 작은 Windows 앱들.">
 <link rel="icon" href="assets/favicon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="bg" aria-hidden="true"></div>
 <header class="top">
   <a class="brand" href="./">Celebrimbor</a>
-  <nav><a href="#tools">앱</a><a href="https://github.com/Digoro" target="_blank" rel="noopener">GitHub</a></nav>
+  <nav><a href="#tools">앱</a><a class="pill" href="https://github.com/Digoro" target="_blank" rel="noopener">GitHub ↗</a></nav>
 </header>
 <main>
   <section class="hero">
-    <h1>Celebrimbor</h1>
-    <p class="slogan">Built, not explained.</p>
-    <p class="sub">설명하지 않고, 만듭니다.</p>
+    <h1>Built,<br>not <span class="ex">explained.<i class="strike" aria-hidden="true"></i></span></h1>
+    <p class="sub"><b>설명하지 않고, 만듭니다.</b><br>설명이 필요 없도록 만든, 작은 Windows 앱들.</p>
+    <div class="chips" id="chips"></div>
   </section>
-  <section class="tools" id="tools">
-    <div class="eyebrow">TOOLS</div>
-    <div id="list"></div>
-  </section>
+  <section class="tools" id="tools"><div id="list"></div></section>
 </main>
-<footer><span>© Celebrimbor</span><span id="names"></span></footer>
+<footer>
+  <div class="fmarks" id="fmarks"></div>
+  <div class="fline"><span>© Celebrimbor</span><span id="names"></span></div>
+</footer>
 <script src="app.js"></script>
 </body>
 </html>

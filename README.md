@@ -21,6 +21,6 @@ Celebrimbor는 작은 도구들을 한곳에 모은 패밀리 사이트입니다
 | [Bifrost](https://github.com/Digoro/bifrost) | Alt+Tab 확장 |
 | [Beluga](https://github.com/Digoro/gorae) | Docker 엔진 매니저 |
 | [Wally](https://github.com/Digoro/wally) | 작업 관리자 |
-| myorb (준비 중) | 클립보드 기록 관리 |
+| [Myorb](https://github.com/Digoro/Myorb) | 클립보드 기록 관리 |
 
 앞으로도 앱이 계속 추가됩니다.
