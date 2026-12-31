@@ -1,8 +1,8 @@
 <h1 align="center">Celebrimbor</h1>
 
 <p align="center">
-  <b>Built, not explained.</b><br>
-  설명하지 않고, 만듭니다.
+  <b>Useful, in many flavors.</b><br>
+  쓸모의 맛은 여러 가지.
 </p>
 
 <p align="center">
@@ -14,7 +14,7 @@
 </p>
 
 ## 소개
-Celebrimbor는 작은 도구들을 한곳에 모은 패밀리 사이트입니다. 같은 철학 아래 만든 앱을 한눈에 보고, 최신 릴리즈를 바로 내려받을 수 있습니다.
+Celebrimbor는 작은 앱들을 한곳에 모은 패밀리 사이트입니다. 앱마다 짧은 모션으로 어떻게 쓰는지 보여 주고, 최신 릴리즈를 바로 내려받을 수 있습니다. 맛은 달라도 하나같이 쓸모 있게.
 
 | 앱 | 설명 |
 |---|---|

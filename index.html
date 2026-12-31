@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Celebrimbor</title>
-<meta name="description" content="Built, not explained. 설명이 필요 없도록 만든, 작은 Windows 앱들.">
-<meta property="og:title" content="Celebrimbor">
-<meta property="og:description" content="Built, not explained. 설명이 필요 없도록 만든, 작은 Windows 앱들.">
+<title>Celebrimbor · Useful, in many flavors.</title>
+<meta name="description" content="Useful, in many flavors. 쓸모의 맛은 여러 가지. Alt+Tab, Docker, 작업 관리자, 클립보드. 맛은 달라도 하나같이 쓸모 있는 작은 앱들.">
+<meta property="og:title" content="Celebrimbor · Useful, in many flavors.">
+<meta property="og:description" content="쓸모의 맛은 여러 가지. 맛은 달라도 하나같이 쓸모 있는 작은 앱들.">
 <link rel="icon" href="assets/favicon.png">
+<link rel="stylesheet" href="assets/fonts/pretendard.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -18,17 +19,19 @@
 <main>
   <section class="hero">
     <div class="stage" id="stage" aria-hidden="true"></div>
-    <h1 id="h1" aria-label="Built, not explained.">Built,<br>not <span class="ex">explained.<i class="strike" aria-hidden="true"></i></span></h1>
-    <p class="sub"><b>설명하지 않고, 만듭니다.</b><br>설명이 필요 없도록 만든, 작은 Windows 앱들.</p>
+    <div class="today" id="today" aria-hidden="true"><span class="dot"></span><span id="todayText"></span></div>
+    <h1 id="h1" aria-label="Useful, in many flavors.">Useful,<br>in many <span class="ex">flavors.<i class="strike" aria-hidden="true"></i></span></h1>
+    <p class="sub"><b>쓸모의 맛은 여러 가지.</b><br>Alt+Tab, Docker, 작업 관리자, 클립보드. 맛은 달라도 하나같이 쓸모 있게.</p>
     <div class="chips" id="chips"></div>
   </section>
   <div class="band" aria-hidden="true"><div class="track" id="track"></div></div>
   <section class="tools" id="tools"><div id="list"></div></section>
 </main>
 <footer>
-  <div class="fmarks" id="fmarks"></div>
-  <div class="fline"><span>© Celebrimbor</span><span id="names"></span></div>
+  <div class="menu" id="menu"></div>
+  <div class="fline"><span>© Celebrimbor</span><span>Useful, in many flavors.</span></div>
 </footer>
+<script src="scenes.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
