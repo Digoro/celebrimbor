@@ -75,12 +75,6 @@
   next.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 14 V86 M14 50 H86"/></svg>다음 맛 준비 중`;
   list.appendChild(next);
 
-  // 맨 위 '오늘의 맛'
-  const today = document.getElementById("today"), tt = document.getElementById("todayText");
-  let ti = 0;
-  const setToday = () => { const a = apps[ti % apps.length]; today.style.setProperty("--tc", a.color[0]); today.style.setProperty("--tf", a.fg); tt.textContent = `오늘의 맛 · ${a.flavor} (${a.name})`; ti++; };
-  setToday(); if (!reduce) setInterval(setToday, 2300);
-
   // 제목 글자가 한 글자씩 튀어 오르게
   const h1 = document.getElementById("h1");
   if (h1 && !reduce) {
@@ -94,21 +88,6 @@
     });
     split(h1);
   }
-
-  // 히어로에 떠 있는 마크들
-  const stage = document.getElementById("stage");
-  const spots = { bifrost: ["2%", "0%", 150, 30, 5.2, -6, 8], beluga: ["28%", "28%", 120, 18, 6.4, 7, 14], wally: ["52%", "0%", 120, 40, 4.8, -5, 10], myorb: ["72%", "22%", 150, 24, 5.8, 8, 22] };
-  stage.innerHTML = apps.map(a => {
-    const s = spots[a.id] || ["10%", "10%", 120, 20, 5, 5, 0];
-    return `<div class="fm draw" style="--x:${s[0]};--y:${s[1]};--s:${s[2]}px;--d:${s[3]};--t:${s[4]}s;--r:${s[5]}deg;--dl:-${s[6] / 4}s">${mark(a, { grad: true })}</div>`;
-  }).join("");
-
-  // 흐르는 띠
-  const track = document.getElementById("track");
-  const phrase = `<span>Useful, in many flavors.</span>`;
-  const one = apps.map(a => `${phrase}<span class="fl">${mark(a, { grad: true })}${esc(a.flavor)}</span>`).join("");
-  track.innerHTML = one + one + one + one;
-  track.querySelectorAll(".mk").forEach(m => m.classList.add("on"));
 
   const draws = [...document.querySelectorAll(".draw")];
   const strike = document.querySelector(".strike");
@@ -139,8 +118,7 @@
 
   // 스크롤과 마우스에 반응하는 움직임
   const cards = [...document.querySelectorAll(".card")];
-  let mx = 0, my = 0, tx = 0, ty = 0, x = 0, lastY = scrollY, vel = 0, tw = 0, last = performance.now(), tintId = "";
-  addEventListener("pointermove", e => { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; }, { passive: true });
+  let last = performance.now(), tintId = "";
   cards.forEach(c => {
     const v = c.querySelector(".vis");
     c.addEventListener("pointermove", e => {
@@ -153,15 +131,6 @@
   });
   const tick = now => {
     const dt = Math.min(64, now - last); last = now;
-    mx += (tx - mx) * .06; my += (ty - my) * .06;
-    stage.style.setProperty("--mx", mx.toFixed(3));
-    stage.style.setProperty("--my", my.toFixed(3));
-    stage.style.setProperty("--sy", scrollY);
-    const dy = scrollY - lastY; lastY = scrollY; vel += (dy - vel) * .12;
-    x -= 0.9 + Math.min(Math.abs(vel), 40) * .35;
-    tw = tw || track.scrollWidth / 4;
-    if (x <= -tw) x += tw;
-    track.style.transform = `translateX(${x}px)`;
     const vh = innerHeight;
     let best = null, bd = 1e9;
     cards.forEach((c, i) => {

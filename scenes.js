@@ -1,274 +1,331 @@
 /* 앱별 설명 모션. 각 장면은 시간 t(ms)만 받아 화면을 그리는 함수라서 반복, 일시정지, 되감기가 쉽다.
-   앱의 실제 동작(README 기준)을 단순화한 일러스트이며 실제 녹화 화면이 아니다. */
+   앱의 실제 동작(README 기준)을 스티커 일러스트로 단순화한 것이며 실제 녹화 화면이 아니다. */
 (function () {
+  const INK = "#10272E", PAPER = "#FBF7EE", WHITE = "#FFFFFF";
   const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const rp = (t, a, b) => cl((t - a) / (b - a));
   const ez = x => 1 - Math.pow(1 - x, 3);
   const eb = x => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
   const lerp = (a, b, x) => a + (b - a) * x;
   const put = (el, { x = 0, y = 0, s = 1, r = 0, o = 1 } = {}) => {
-    el.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(1)}) scale(${s.toFixed(3)})`);
+    el.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(1)}) scale(${Math.max(s, 0.001).toFixed(3)})`);
     el.style.opacity = o.toFixed(3);
   };
-  const svg = inner => `<svg class="demo" viewBox="0 0 640 400" role="img" aria-hidden="true"><rect width="640" height="400" fill="#0E161D"/>${inner}</svg>`;
+  const R = (x, y, w, h, r, fill, sw = 4, extra = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${INK}" stroke-width="${sw}" ${extra}/>`;
+  const SH = (x, y, w, h, r, fill, d = 6) => `<rect x="${x + d}" y="${y + d}" width="${w}" height="${h}" rx="${r}" fill="${INK}"/>` + R(x, y, w, h, r, fill);
+  const TX = (x, y, s, size = 22, o = {}) => `<text x="${x}" y="${y}" font-size="${size}" font-weight="${o.w || 700}" fill="${o.fill || INK}" text-anchor="${o.anchor || "start"}"${o.k ? ` data-k="${o.k}"` : ""}${o.op ? ` opacity="${o.op}"` : ""}>${s}</text>`;
+  const KEY = (k, x, y, w, label, size = 22) => `<g transform="translate(${x} ${y})"><rect x="3" y="6" width="${w}" height="44" rx="10" fill="${INK}"/><g data-k="${k}">${R(0, 0, w, 44, 10, PAPER)}${TX(w / 2, 30, label, size, { w: 800, anchor: "middle" })}</g></g>`;
+  const keyDown = (el, on, col) => { put(el, { y: on ? 5 : 0 }); el.firstElementChild.setAttribute("fill", on ? col : PAPER); };
+  const shell = (id, bg, inner) => `<svg class="demo" viewBox="0 0 640 400" role="img" aria-hidden="true" overflow="visible"><defs><clipPath id="cp-${id}"><rect x="4" y="4" width="624" height="376" rx="26"/></clipPath></defs>` +
+    `<rect x="12" y="12" width="624" height="376" rx="26" fill="${INK}"/><rect x="4" y="4" width="624" height="376" rx="26" fill="${bg}"/>` +
+    `<g clip-path="url(#cp-${id})"><g data-k="G">${inner}</g></g><rect x="4" y="4" width="624" height="376" rx="26" fill="none" stroke="${INK}" stroke-width="4"/></svg>`;
   const keys = root => { const m = {}; root.querySelectorAll("[data-k]").forEach(e => { m[e.dataset.k] = e; }); return m; };
-  const cap = (k, w, label) => `<g data-k="${k}"><rect y="4" width="${w}" height="30" rx="8" fill="#16212A"/><g data-k="${k}t"><rect width="${w}" height="30" rx="8" fill="#2D3D4B" stroke="#4F667A" stroke-width="1.5"/><text x="${w / 2}" y="20" text-anchor="middle" class="tx sm b">${label}</text></g></g>`;
-  const win = (k, w, h, title, body = "") => `<g data-k="${k}"><rect width="${w}" height="${h}" rx="12" class="sw"/><path d="M0 12a12 12 0 0 1 12-12h${w - 24}a12 12 0 0 1 12 12v18H0z" class="tb"/><circle cx="16" cy="15" r="4" fill="#FF6B6B"/><circle cx="30" cy="15" r="4" fill="#FFC857"/><circle cx="44" cy="15" r="4" fill="#5BD98A"/><text x="62" y="19" class="dim sm">${title}</text>${body}</g>`;
-  const bars = (x, y, ws, gap = 18) => ws.map((w, i) => `<rect x="${x}" y="${y + i * gap}" width="${w}" height="9" rx="4.5" class="bar"/>`).join("");
-  const markG = (a, k, sc) => `<g data-k="${k}"><g transform="translate(${-50 * sc} ${-50 * sc}) scale(${sc})"><path d="${a.path}"${a.transform ? ` transform="${a.transform}"` : ""} class="mks"/></g></g>`;
+  const edge = (t, dur) => Math.min(rp(t, 0, 300), 1 - rp(t, dur - 450, dur));
+  const mark = (a, gid, sc, sw = 14) => `<g transform="translate(${-50 * sc} ${-50 * sc}) scale(${sc})"><path d="${a.path}"${a.transform ? ` transform="${a.transform}"` : ""} fill="none" stroke="${INK}" stroke-width="${sw + 9}" stroke-linecap="round" stroke-linejoin="round"/><path d="${a.path}"${a.transform ? ` transform="${a.transform}"` : ""} fill="none" stroke="url(#${gid})" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  const grad = (a, gid) => `<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="4" y1="0" x2="96" y2="0"><stop offset="0" stop-color="${a.color[0]}"/><stop offset="1" stop-color="${a.color[1]}"/></linearGradient>`;
 
   const S = {};
 
-  /* ---------- Myorb: 복사 → 출처와 함께 저장 → 호출 → 초성 검색 → 붙여넣기 ---------- */
-  S.myorb = (root, a) => {
-    root.innerHTML = svg(`
-      <g data-k="A">
-        ${win("w1", 304, 214, "지도 · Chrome", `${bars(18, 46, [268, 190], 20)}<rect data-k="sel" x="16" y="96" width="0" height="26" rx="5" fill="var(--acc)" opacity=".38"/><text x="22" y="115" class="tx md">서울특별시 중구 세종대로 110</text>${bars(18, 142, [230, 150], 20)}`)}
-        ${cap("c1", 56, "Ctrl")}${cap("c2", 38, "C")}
-        <g data-k="orbG"><circle data-k="glow" r="46" fill="var(--acc)" opacity="0"/>${markG(a, "orb", .56)}</g>
-        <g data-k="fly"><rect x="-74" y="-12" width="148" height="24" rx="12" fill="var(--acc)"/><text y="5" text-anchor="middle" fill="#10272E" class="sm b">서울특별시 중구 세종대로…</text></g>
-        <g data-k="panel"><rect width="252" height="268" rx="14" class="sw" stroke="#2E4152"/><text x="18" y="26" class="tx md b">myorb</text>
-          <g data-k="r2"><rect x="12" width="228" height="46" rx="8" class="bar"/><rect x="22" y="14" width="34" height="18" rx="5" fill="#3A5064"/><text x="39" y="27" text-anchor="middle" class="tx xs b">CMD</text><text x="66" y="20" class="tx sm">npm run build</text><text x="66" y="37" class="dim xs">명령 프롬프트 · my-website</text></g>
-          <g data-k="r3"><rect x="12" width="228" height="46" rx="8" class="bar"/><rect x="22" y="14" width="34" height="18" rx="5" fill="#3A5064"/><text x="39" y="27" text-anchor="middle" class="tx xs b">URL</text><text x="66" y="20" class="tx sm">https://ko.wikipedia.org/</text><text x="66" y="37" class="dim xs">Chrome · 위키백과</text></g>
-          <g data-k="r1"><rect x="12" width="228" height="46" rx="8" fill="var(--acc)" opacity=".22"/><rect x="22" y="14" width="34" height="18" rx="5" fill="var(--acc)"/><text x="39" y="27" text-anchor="middle" fill="#10272E" class="xs b">TXT</text><text x="66" y="20" class="tx sm">서울특별시 중구 세종대로 110</text><text x="66" y="37" class="dim xs">Chrome · 지도</text><text data-k="src" x="66" y="37" fill="var(--acc)" class="xs b" opacity="0">Chrome · 지도</text>
-            <g data-k="chip"><rect x="-2" y="-10" width="44" height="20" rx="10" fill="var(--acc)"/><text y="4" x="20" text-anchor="middle" fill="#10272E" class="xs b">출처 저장</text></g></g>
-        </g>
-      </g>
-      <g data-k="B">
-        <rect x="-190" y="-126" width="380" height="252" rx="16" fill="#111B23" stroke="var(--acc)" stroke-width="1.6"/>
-        <rect x="-176" y="-112" width="352" height="34" rx="10" fill="#0A1218"/><circle cx="-156" cy="-95" r="6" fill="none" stroke="#7F90A0" stroke-width="2"/><path d="M-151 -90l5 5" stroke="#7F90A0" stroke-width="2" stroke-linecap="round"/>
-        <text data-k="q" x="-136" y="-90" class="tx md"></text><rect data-k="caret" x="-136" y="-102" width="2" height="18" fill="var(--acc)"/>
-        <g data-k="b0"><rect x="-176" y="-66" width="352" height="40" rx="9" data-k="hl" fill="var(--acc)" opacity=".16"/><rect x="-166" y="-56" width="20" height="20" rx="6" fill="var(--acc)"/><text x="-156" y="-42" text-anchor="middle" fill="#10272E" class="sm b">1</text><text x="-132" y="-51" class="tx sm b">회의록 초안 · 금요일 15시</text><text x="-132" y="-37" class="dim xs">Outlook · 주간 회의</text></g>
-        <g data-k="b1"><rect x="-166" y="-16" width="20" height="20" rx="6" fill="#2D3D4B"/><text x="-156" y="-2" text-anchor="middle" class="tx sm">2</text><text x="-132" y="-9" class="tx sm">npm run build</text><text x="-132" y="5" class="dim xs">명령 프롬프트 · my-website</text></g>
-        <g data-k="b2"><rect x="-166" y="30" width="20" height="20" rx="6" fill="#2D3D4B"/><text x="-156" y="44" text-anchor="middle" class="tx sm">3</text><text x="-132" y="37" class="tx sm">https://ko.wikipedia.org/</text><text x="-132" y="51" class="dim xs">Chrome · 위키백과</text></g>
-        <g data-k="b3"><rect x="-166" y="76" width="20" height="20" rx="6" fill="#2D3D4B"/><text x="-156" y="90" text-anchor="middle" class="tx sm">4</text><text x="-132" y="83" class="tx sm">서울특별시 중구 세종대로 110</text><text x="-132" y="97" class="dim xs">Chrome · 지도</text></g>
-      </g>
-      ${cap("h1", 56, "Ctrl")}${cap("h2", 46, "Alt")}${cap("h3", 38, "V")}${cap("h4", 38, "1")}
-      <g data-k="D">${win("dw", 400, 200, "메모장 · 회의 메모", `<text data-k="dt" x="24" y="76" class="tx lg"></text><rect data-k="dc" x="24" y="90" width="2" height="22" fill="var(--acc)"/>`)}
-        <g data-k="done"><rect x="268" y="150" width="112" height="30" rx="15" fill="var(--acc)"/><text x="324" y="170" text-anchor="middle" fill="#10272E" class="sm b">붙여넣기 완료</text></g></g>`);
-    const k = keys(root);
-    put(k.w1, { x: 28, y: 36 }); put(k.panel, { x: 360, y: 112 });
-    const text = "회의록 초안 · 금요일 15시";
-    return {
-      dur: 10800, still: 10200,
-      steps: [
-        { at: 0, label: "복사", d: "평소처럼 Ctrl+C. 더 할 일은 없어요." },
-        { at: 2600, label: "출처 저장", d: "내용과 함께 어느 앱, 어느 창에서 복사했는지도 남겨요." },
-        { at: 4400, label: "호출", d: "단축키 한 번이면 커서 옆에 기록이 열려요." },
-        { at: 5500, label: "초성 검색", d: "ㅎㅇㄹ만 쳐도 회의록을 찾아요." },
-        { at: 7300, label: "붙여넣기", d: "숫자 키 한 번이면 바로 붙여넣어요." },
-      ],
-      render(t) {
-        put(k.A, { o: 1 - rp(t, 4300, 4800) * .86 });
-        k.sel.setAttribute("width", lerp(0, 232, ez(rp(t, 500, 1200))));
-        const kc = rp(t, 1000, 1200) * (1 - rp(t, 2300, 2600)), pr = t > 1350 && t < 1750 ? 3 : 0;
-        put(k.c1, { x: 60, y: 270, o: kc }); put(k.c2, { x: 124, y: 270, o: kc }); put(k.c1t, { y: pr }); put(k.c2t, { y: pr });
-        const p = rp(t, 1750, 2500);
-        put(k.fly, { x: lerp(150, 505, ez(p)), y: lerp(112, 62, p) - Math.sin(p * Math.PI) * 54, s: lerp(1, .3, p), o: p > 0 && p < 1 ? 1 : 0 });
-        const q = rp(t, 2450, 3300), pulse = Math.sin(q * Math.PI);
-        put(k.orbG, { x: 505, y: 62 }); put(k.orb, { s: 1 + pulse * .3, o: 1, x: 0, y: 0 });
-        put(k.glow, { o: pulse * .55, s: 1 + q * .5 });
-        const p1 = ez(rp(t, 2700, 3200));
-        put(k.r1, { y: 48 - (1 - p1) * 22, o: p1 }); put(k.r2, { y: lerp(48, 102, p1) }); put(k.r3, { y: lerp(102, 156, p1) });
-        k.src.style.opacity = (rp(t, 3100, 3300) * (1 - rp(t, 4500, 4800))).toFixed(2);
-        put(k.chip, { x: 168, y: -34, s: eb(rp(t, 3400, 3800)) || .001, o: rp(t, 3400, 3500) * (1 - rp(t, 4500, 4800)) });
-        const bp = ez(rp(t, 4500, 5000));
-        put(k.B, { x: 320, y: 196, s: lerp(.92, 1, bp), o: bp * (1 - rp(t, 8000, 8400)) });
-        const hk = rp(t, 4200, 4400) * (1 - rp(t, 5300, 5600)), hp = t > 4700 && t < 5100 ? 3 : 0;
-        put(k.h1, { x: 206, y: 352, o: hk }); put(k.h2, { x: 268, y: 352, o: hk }); put(k.h3, { x: 322, y: 352, o: hk });
-        put(k.h1t, { y: hp }); put(k.h2t, { y: hp }); put(k.h3t, { y: hp });
-        const n = (t >= 5600) + (t >= 6000) + (t >= 6400);
-        k.q.textContent = "ㅎㅇㄹ".slice(0, n);
-        k.caret.setAttribute("x", -136 + n * 15 + 2); k.caret.style.opacity = (Math.floor(t / 400) % 2 ? 0 : 1);
-        const f = ez(rp(t, 6700, 7100));
-        [k.b1, k.b2, k.b3].forEach((e, i) => put(e, { y: -f * (14 + i * 6) + 0, o: 1 - f }));
-        put(k.b0, { y: -f * 0, o: 1 });
-        put(k.h4, { x: 301, y: 352, o: rp(t, 7300, 7500) * (1 - rp(t, 8000, 8300)) }); put(k.h4t, { y: t > 7650 && t < 7950 ? 3 : 0 });
-        const dp = ez(rp(t, 8200, 8700));
-        put(k.D, { x: 120, y: 100, s: lerp(.94, 1, dp), o: dp });
-        const len = Math.floor(rp(t, 8800, 9900) * text.length);
-        k.dt.textContent = text.slice(0, len);
-        k.dc.setAttribute("x", 24 + len * 13.2); k.dc.style.opacity = (Math.floor(t / 400) % 2 ? 0 : 1) * dp;
-        put(k.done, { x: 0, y: 0, s: 1, o: 0 }); k.done.setAttribute("transform", `translate(${324 * (1 - eb(rp(t, 9900, 10300)))} ${160 * (1 - eb(rp(t, 9900, 10300)))}) scale(${Math.max(.001, eb(rp(t, 9900, 10300)))})`); k.done.style.opacity = rp(t, 9900, 10000).toFixed(2);
-      },
-    };
-  };
-
-  /* ---------- Bifrost: Alt+Tab → 보이는 창만 → 검색 → 전환 ---------- */
-  S.bifrost = (root, a) => {
-    const cards = [
-      { n: "README.md", c: "#37536B" }, { n: "작업 관리자", c: "#33506A" }, { n: "파일 탐색기", c: "#3C5166" },
-      { n: "터미널", c: "#10171D" }, { n: "메모장", c: "#3A4A59", min: 1 }, { n: "브라우저", c: "#3A4A59", min: 1 },
-    ];
-    const term = k => win(k, 270, 168, "터미널", `<text x="16" y="52" class="tx sm" style="font-family:ui-monospace,Consolas,monospace">$ docker ps</text><text x="16" y="72" class="dim sm" style="font-family:ui-monospace,Consolas,monospace">web   Up 3 minutes</text><text x="16" y="92" class="tx sm" style="font-family:ui-monospace,Consolas,monospace">$ <tspan fill="var(--acc)">▌</tspan></text>`);
-    root.innerHTML = svg(`
-      ${term("wT")}
-      ${win("wF", 260, 170, "파일 탐색기", `<rect x="18" y="48" width="44" height="34" rx="6" fill="#E9B949"/><rect x="76" y="48" width="44" height="34" rx="6" fill="#E9B949"/><rect x="134" y="48" width="44" height="34" rx="6" fill="#E9B949"/>${bars(18, 100, [200, 140], 18)}`)}
-      ${win("wK", 230, 150, "작업 관리자", `<path d="M16 110 L50 80 L80 96 L116 58 L150 84 L214 44" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round"/>${bars(16, 48, [120], 0)}`)}
-      ${win("wR", 250, 168, "README.md", bars(18, 48, [180, 210, 150, 196, 120], 20))}
-      <rect y="366" width="640" height="34" fill="#0A1117"/>
-      ${[0, 1, 2, 3, 4, 5].map(i => `<g data-k="ti${i}"><rect x="${232 + i * 34}" y="372" width="22" height="22" rx="6" fill="${i > 3 ? "#2C3A47" : "#3B5368"}"/>${i > 3 ? "" : `<rect x="${238 + i * 34}" y="392" width="10" height="2.5" rx="1.2" fill="var(--acc)"/>`}</g>`).join("")}
-      <g data-k="P">
-        <rect x="-280" y="-100" width="560" height="200" rx="16" fill="#101A22" stroke="#2E4152"/>
-        <g data-k="sf"><rect x="40" y="-92" width="228" height="26" rx="8" fill="#0A1218"/><text data-k="sq" x="52" y="-74" class="tx sm"></text><text x="256" y="-74" text-anchor="end" class="dim xs">검색</text></g>
-        ${cards.map((c, i) => `<g data-k="cd${i}"><rect width="80" height="58" rx="7" fill="${c.c}" ${c.min ? 'stroke="#7F90A0" stroke-dasharray="4 3"' : ""}/><rect width="80" height="12" rx="6" fill="#00000033"/><rect x="8" y="24" width="${40 + (i % 3) * 8}" height="6" rx="3" fill="#ffffff44"/><rect x="8" y="36" width="${30 + (i % 2) * 14}" height="6" rx="3" fill="#ffffff2a"/><text x="40" y="76" text-anchor="middle" class="tx xs b">${c.n}</text></g>`).join("")}
-        <rect data-k="ring" width="88" height="86" rx="10" fill="none" stroke="var(--acc)" stroke-width="2.5"/>
-      </g>
-      <g data-k="stamp"><rect x="-96" y="-14" width="192" height="28" rx="14" fill="var(--acc)"/><text y="5" text-anchor="middle" fill="#10272E" class="sm b">최소화한 창은 빼요</text></g>
-      ${cap("ka", 46, "Alt")}${cap("kt", 46, "Tab")}
-      ${term("wTF")}`);
-    const k = keys(root);
-    put(k.wR, { x: 26, y: 22 }); put(k.wF, { x: 330, y: 30 }); put(k.wK, { x: 190, y: 60 }); put(k.wT, { x: 120, y: 150 });
-    const px = i => 15 + i * 90;
-    return {
-      dur: 10000, still: 7400,
-      steps: [
-        { at: 0, label: "Alt+Tab", d: "평소처럼 Alt+Tab을 누르면 전환 화면이 열려요." },
-        { at: 2500, label: "보이는 창만", d: "최소화한 창은 빼고, 지금 보이는 창만 실시간 미리보기로 보여 줘요." },
-        { at: 4000, label: "바로 검색", d: "글자를 치면 바로 걸러져요. 한글도 돼요." },
-        { at: 6100, label: "손 떼면 전환", d: "Alt를 떼면 고른 창이 앞으로 나와요." },
-      ],
-      render(t) {
-        const bob = i => Math.sin(t / 700 + i) * 1.6;
-        put(k.wR, { x: 26, y: 22 + bob(0) }); put(k.wK, { x: 190, y: 60 + bob(1) }); put(k.wF, { x: 330, y: 30 + bob(2) }); put(k.wT, { x: 120, y: 150 + bob(3), o: 1 - rp(t, 6600, 6800) });
-        const ap = ez(rp(t, 1300, 1800)) * (1 - ez(rp(t, 6300, 6800)));
-        put(k.P, { x: 320, y: 190, s: lerp(.9, 1, ap), o: ap });
-        const rm = ez(rp(t, 2700, 3500)), fl = ez(rp(t, 4900, 5500));
-        const q = rp(t, 4100, 4300) * 1;
-        const n = (t >= 4500) + (t >= 5000);
-        k.sq.textContent = "터미".slice(0, n); put(k.sf, { o: rp(t, 4000, 4300) });
-        const selIdx = t < 2300 ? 0 : (fl > 0 ? 3 : 1);
-        let selX = 0;
-        cards.forEach((c, i) => {
-          let x = i < 4 ? lerp(px(i), 105 + i * 90, rm) : px(i);
-          if (i === 3) x = lerp(x, 240, fl);
-          let o = 1, s = 1;
-          if (i > 3) { o = 1 - rm; s = lerp(1, .6, rm); }
-          if (i < 3) o = 1 - fl;
-          const idx = i === selIdx;
-          if (idx) selX = x;
-          put(k["cd" + i], { x: -280 + x + 40 * (1 - s), y: -52 + 20 * (1 - s), s, o });
-        });
-        const selO = rp(t, 1400, 1600) * (1 - ez(rp(t, 6300, 6700)));
-        put(k.ring, { x: -280 + selX - 4, y: -58, o: selO });
-        put(k.stamp, { x: 320, y: 62, s: eb(rp(t, 2800, 3300)) || .001, o: rp(t, 2800, 3000) * (1 - rp(t, 4000, 4400)) });
-        const kv = rp(t, 800, 1000) * (1 - rp(t, 6800, 7100));
-        const alt = t > 1100 && t < 6200 ? 3 : 0, tab = (t > 1150 && t < 1450) || (t > 2150 && t < 2450) ? 3 : 0;
-        put(k.ka, { x: 250, y: 296, o: kv }); put(k.kt, { x: 306, y: 296, o: kv }); put(k.kat, { y: alt }); put(k.ktt, { y: tab });
-        const fp = eb(rp(t, 6600, 7300));
-        put(k.wTF, { x: lerp(120, 185, ez(rp(t, 6600, 7300))), y: lerp(150, 90, ez(rp(t, 6600, 7300))), s: lerp(.95, 1.04, fp > 1 ? 1 : fp) , o: rp(t, 6500, 6700) });
-        for (let i = 0; i < 6; i++) put(k["ti" + i], { o: 1 });
-      },
-    };
-  };
-
-  /* ---------- Beluga: Docker Desktop 없이 → 설치 → 엔진 → compose → localhost ---------- */
+  /* ---------- Beluga: Docker Desktop에 취소선 → 바다에 Beluga → 컨테이너가 둥둥 ---------- */
   S.beluga = (root, a) => {
-    const cubes = ["web", "api", "db", "cache"];
-    root.innerHTML = svg(`
-      <path d="M0 296 H640" stroke="none"/>
-      <g data-k="dd"><rect x="-96" y="-17" width="192" height="34" rx="17" fill="#22313D"/><text y="6" text-anchor="middle" class="tx md b">Docker Desktop</text><path data-k="strike" d="M-100 0 H100" stroke="var(--acc)" stroke-width="5" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></g>
-      <g data-k="ins"><rect x="-160" y="-62" width="320" height="124" rx="16" class="sw" stroke="#2E4152"/><text x="-136" y="-30" class="tx md b">Beluga 설치</text>
-        <rect x="-136" y="-6" width="272" height="12" rx="6" fill="#243442"/><rect data-k="pg" x="-136" y="-6" width="0" height="12" rx="6" fill="var(--acc)"/>
-        <g data-k="ib"><rect x="64" y="22" width="72" height="28" rx="14" fill="var(--acc)"/><text x="100" y="41" text-anchor="middle" fill="#10272E" class="sm b">설치</text></g>
-        <g data-k="adm"><rect x="-136" y="22" width="190" height="28" rx="14" fill="none" stroke="var(--acc)" stroke-width="1.6"/><text x="-41" y="41" text-anchor="middle" fill="var(--acc)" class="xs b">관리자 권한 필요 없음</text></g></g>
-      <g data-k="tank"><rect x="-212" y="-98" width="424" height="196" rx="18" fill="#0F2430" stroke="var(--acc)" stroke-width="2" stroke-dasharray="7 6"/><text x="-190" y="-72" fill="var(--acc)" class="sm b">WSL2 · Beluga 엔진</text>
-        <path data-k="wave" d="" fill="var(--acc)" opacity=".16"/>
-        ${markG(a, "whale", .6)}</g>
-      ${cubes.map((c, i) => `<g data-k="cb${i}"><rect x="-30" y="-24" width="60" height="48" rx="9" fill="#243D4F" stroke="#4F7A96" stroke-width="1.4"/><text y="5" text-anchor="middle" class="tx sm b">${c}</text><circle data-k="dot${i}" cx="20" cy="-14" r="5" fill="#6B7C89"/></g>`).join("")}
-      <g data-k="term"><rect x="40" y="326" width="560" height="48" rx="10" fill="#0A1218" stroke="#2E4152"/><text x="58" y="355" class="md" style="font-family:ui-monospace,Consolas,monospace" fill="var(--acc)">&gt;</text><text data-k="cmd" x="78" y="355" class="tx md" style="font-family:ui-monospace,Consolas,monospace"></text></g>
-      <g data-k="port"><rect x="-88" y="-16" width="176" height="32" rx="16" fill="var(--acc)"/><text y="5" text-anchor="middle" fill="#10272E" class="sm b">localhost:8080 →</text></g>`);
+    const c0 = a.color[0], c1 = a.color[1];
+    const wy = (x, t, o = 0) => 236 + o + 7 * Math.sin(x * .016 + t * .0022) + 4 * Math.sin(x * .037 - t * .003);
+    const wave = (t, o, ph) => { let d = `M-20 ${wy(-20, t + ph, o).toFixed(1)}`; for (let x = 0; x <= 660; x += 20) d += ` L${x} ${wy(x, t + ph, o).toFixed(1)}`; return d + " L660 400 L-20 400 Z"; };
+    const boxes = [["web", "#7B86FF"], ["api", "#FF6F8E"], ["db", "#FFBE55"], ["cache", "#FFFFFF"]];
+    const cx = [150, 262, 374, 486];
+    const cloud = k => `<g data-k="${k}"><path d="M-44 12 C-60 12 -60 -14 -40 -14 C-40 -34 -6 -38 2 -20 C14 -34 44 -26 40 -6 C58 -6 58 12 40 12 Z" fill="${WHITE}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/></g>`;
+    const ring = k => `<ellipse data-k="${k}" rx="14" ry="4" fill="none" stroke="${INK}" stroke-width="3"/>`;
+    root.innerHTML = shell("beluga", "#FFF9EC", `
+      ${cloud("cl1")}${cloud("cl2")}
+      <g data-k="dock">${SH(-150, -37, 300, 74, 18, WHITE)}${TX(0, 12, "Docker Desktop", 34, { w: 800, anchor: "middle" })}
+        <path data-k="strike" d="M-164 6 L166 -8" stroke="#FF3D63" stroke-width="9" stroke-linecap="round" fill="none" stroke-dasharray="340" stroke-dashoffset="340"/></g>
+      <g data-k="setup">${SH(-62, -22, 124, 44, 10, WHITE, 4)}${TX(0, 8, "setup.exe", 21, { w: 800, anchor: "middle" })}</g>
+      <path data-k="seaB" fill="${c1}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+      <g data-k="whale">
+        <path d="M-66 10 C-88 8 -104 -4 -112 -24 C-96 -26 -82 -18 -70 -4 Z" fill="${WHITE}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M-66 14 C-86 20 -102 32 -108 50 C-92 50 -78 42 -66 28 Z" fill="${WHITE}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M-70 6 C-72 -26 -34 -44 10 -42 C40 -41 62 -30 74 -12 C84 2 80 18 62 24 C34 32 -16 36 -46 26 C-60 21 -68 16 -70 6 Z" fill="${WHITE}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M-6 22 C-14 40 -2 52 18 50 C16 40 12 30 8 24 Z" fill="${WHITE}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+        <circle cx="38" cy="8" r="7" fill="#FFB0C0" opacity=".8"/><circle cx="52" cy="-10" r="4.5" fill="${INK}"/>
+        <path d="M60 6 C66 11 73 9 77 2" fill="none" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/></g>
+      <path data-k="seaF" fill="${c0}" opacity=".26"/>
+      ${ring("rg1")}${ring("rg2")}${[0, 1, 2, 3].map(i => ring("rp" + i)).join("")}
+      ${boxes.map(([n, col], i) => `<g data-k="b${i}"><rect x="-48" y="-29" width="96" height="58" rx="8" fill="${col}" stroke="${INK}" stroke-width="4"/><path d="M-26 -29 V29 M26 -29 V29" stroke="${INK}" stroke-width="3" opacity=".22"/>${TX(0, 8, n, 24, { w: 800, anchor: "middle" })}</g>`).join("")}
+      <g data-k="chip">${SH(-100, -20, 200, 40, 20, INK, 0).replace(`fill="${INK}" stroke`, `fill="${INK}" stroke`)}${TX(0, 7, "WSL2 · 전용 엔진", 20, { w: 800, anchor: "middle", fill: PAPER })}</g>
+      <g data-k="local">${SH(-100, -20, 200, 40, 20, WHITE, 4)}${TX(0, 7, "localhost:8080", 21, { w: 800, anchor: "middle" })}<path d="M-34 20 L-48 38 L-14 20" fill="${WHITE}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M-44 17 L-18 17" stroke="${WHITE}" stroke-width="6"/></g>
+    `);
     const k = keys(root);
-    const cmd = "docker compose up -d";
     return {
-      dur: 10500, still: 9200,
+      dur: 9600, still: 8400,
       steps: [
         { at: 0, label: "Docker Desktop 없이", d: "Docker Desktop 없이도 Windows에서 Docker를 써요." },
-        { at: 2000, label: "설치 한 번", d: "설치 파일 하나로 끝나고, 관리자 권한은 필요 없어요." },
-        { at: 4000, label: "전용 엔진", d: "앱 전용 WSL2 안에 Docker 엔진이 준비돼요." },
-        { at: 4800, label: "docker 그대로", d: "터미널의 docker, docker compose는 평소처럼 써요." },
-        { at: 8000, label: "localhost로", d: "게시한 포트는 Windows의 localhost로 이어져요." },
+        { at: 3200, label: "설치 한 번", d: "설치 한 번으로 전용 WSL2에 엔진이 자리 잡아요. 관리자 권한은 필요 없어요." },
+        { at: 6400, label: "컨테이너가 둥둥", d: "컨테이너는 Compose 프로젝트별로 정리되고, 터미널의 docker는 그대로예요." },
       ],
       render(t) {
-        const dp = ez(rp(t, 300, 700)), sp = rp(t, 1000, 1600);
-        put(k.dd, { x: 320, y: lerp(56, 40, ez(rp(t, 1700, 2100))), s: lerp(1, .8, ez(rp(t, 1700, 2100))), o: dp * (1 - .6 * rp(t, 1700, 2100)) });
-        k.strike.setAttribute("stroke-dashoffset", (1 - ez(sp)).toFixed(3));
-        const ip = ez(rp(t, 1900, 2300)) * (1 - ez(rp(t, 4000, 4500)));
-        put(k.ins, { x: 320, y: lerp(176, 150, ez(rp(t, 4000, 4500))), s: lerp(.94, 1, ez(rp(t, 1900, 2300))), o: ip });
-        k.pg.setAttribute("width", lerp(0, 272, ez(rp(t, 2500, 3500))));
-        put(k.ib, { x: 0, y: 0, s: 1, o: 1 }); k.ib.setAttribute("transform", t > 2300 && t < 2500 ? "translate(100 36) scale(.92) translate(-100 -36)" : "");
-        put(k.adm, { s: eb(rp(t, 3500, 3900)) || .001, x: -41 * (1 - eb(rp(t, 3500, 3900))), y: 36 * (1 - eb(rp(t, 3500, 3900))), o: rp(t, 3500, 3600) });
-        const tk = ez(rp(t, 4100, 4700));
-        put(k.tank, { x: 320, y: 214, s: lerp(.9, 1, tk), o: tk });
-        let wv = "M-212 40 "; for (let x = -212; x <= 212; x += 12) wv += `L${x} ${(36 + Math.sin(x / 34 + t / 420) * 5).toFixed(1)} `; wv += "L212 98 L-212 98Z"; k.wave.setAttribute("d", wv);
-        put(k.whale, { x: Math.sin(t / 1300) * 120, y: 54 + Math.sin(t / 650) * 6, r: Math.cos(t / 1300) * 5, o: 1 });
-        put(k.term, { y: 0, o: rp(t, 4700, 5000) });
-        const n = Math.floor(rp(t, 5000, 6100) * cmd.length); k.cmd.textContent = cmd.slice(0, n) + (Math.floor(t / 400) % 2 && n < cmd.length ? "▌" : "");
-        cubes.forEach((c, i) => {
-          const s = rp(t, 6200 + i * 330, 6900 + i * 330), x = 320 - 114 + i * 76, y = lerp(-40, 232 - (i % 2) * 0, eb(s));
-          put(k["cb" + i], { x, y: s > 0 ? y : -80, o: s > 0 ? 1 : 0 });
-          k["dot" + i].setAttribute("fill", t > 7500 + i * 150 ? "#4ADE80" : "#6B7C89");
+        k.G.style.opacity = edge(t, this.dur).toFixed(3);
+        k.seaB.setAttribute("d", wave(t, 0, 0));
+        k.seaF.setAttribute("d", wave(t, 26, 1300));
+        put(k.cl1, { x: ((90 + t * .012) % 760) - 60, y: 56, s: 1 });
+        put(k.cl2, { x: ((420 + t * .008) % 760) - 60, y: 98, s: .72 });
+        // 1단계
+        const pin = eb(rp(t, 0, 520));
+        const sink = rp(t, 2000, 3000), ssi = sink * sink;
+        const wig = rp(t, 1500, 1950);
+        put(k.dock, { x: 316, y: lerp(118, 330, ssi), r: Math.sin(wig * 12) * 3 * (1 - wig) + ssi * 26, s: pin, o: t > 3100 ? 0 : 1 });
+        k.strike.setAttribute("stroke-dashoffset", (340 * (1 - ez(rp(t, 800, 1350)))).toFixed(1));
+        const rg = (el, t0, x) => { const q = rp(t, t0, t0 + 700); put(el, { x, y: 236 + 3, s: .6 + q * 3.2, o: q > 0 && q < 1 ? (1 - q) : 0 }); };
+        rg(k.rg1, 2420, 316);
+        // 2단계: 설치 → 고래
+        const fall = rp(t, 3200, 3750);
+        put(k.setup, { x: 316, y: lerp(-40, 250, fall * fall), r: -5 + fall * 8, o: t > 3200 && t < 3790 ? 1 : 0 });
+        rg(k.rg2, 3700, 316);
+        const sw = rp(t, 3900, 5200);
+        const wx = t < 5200 ? lerp(-200, 200, ez(sw)) : 200 + 36 * Math.sin((t - 5200) / 1200);
+        put(k.whale, { x: wx, y: 310 + 8 * Math.sin(t / 520), r: -3 + 3 * Math.sin(t / 760), o: t > 3880 ? 1 : 0 });
+        put(k.chip, { x: 466, y: 322, s: eb(rp(t, 5000, 5400)), r: -2, o: rp(t, 5000, 5100) });
+        // 3단계: 컨테이너
+        boxes.forEach((b, i) => {
+          const t0 = 6400 + i * 340, p = rp(t, t0, t0 + 620), x = cx[i];
+          const w = wy(x, t);
+          const sl = Math.atan(7 * .016 * Math.cos(x * .016 + t * .0022) + 4 * .037 * Math.cos(x * .037 - t * .003)) * 57.3;
+          put(k["b" + i], { x, y: w - 17 + lerp(-270, 0, eb(p)) + 3 * Math.sin(t / 430 + i * 1.7), r: sl + Math.sin(t / 520 + i) * 2.4 + (1 - p) * 10, o: p > 0 ? 1 : 0 });
+          const q = rp(t, t0 + 430, t0 + 1000);
+          put(k["rp" + i], { x, y: w + 3, s: .6 + q * 3.4, o: q > 0 && q < 1 ? 1 - q : 0 });
         });
-        put(k.port, { x: 480, y: 292, s: eb(rp(t, 8000, 8500)) || .001, o: rp(t, 8000, 8100) });
+        put(k.local, { x: 210, y: 158 + 4 * Math.sin(t / 420), s: eb(rp(t, 7900, 8300)), o: rp(t, 7900, 8000) });
       },
     };
   };
 
-  /* ---------- Wally: 프로세스 → 파일 점유 → 포트 → 기록 ---------- */
-  S.wally = (root, a) => {
-    const rowsP = [["Code.exe (27)", 62, "1.4 GB"], ["chrome.exe (14)", 48, "2.1 GB"], ["node.exe", 30, "420 MB"], ["wsl.exe", 22, "1.0 GB"], ["EXCEL.EXE", 12, "310 MB"]];
-    let hist = "M0 90"; const pts = [90, 80, 84, 60, 66, 40, 22, 38, 52, 46, 58, 50];
-    hist = pts.map((y, i) => `${i ? "L" : "M"}${i * 46} ${y}`).join(" ");
-    root.innerHTML = svg(`
-      ${win("W", 560, 336, "Wally", "")}
-      ${["프로세스", "포트", "파일 점유", "기록"].map((n, i) => `<text x="${34 + i * 100}" y="74" class="tx sm b" data-k="tab${i}" transform="translate(40 30)">${n}</text>`).join("")}
-      <rect data-k="ind" x="0" y="82" width="58" height="3" rx="1.5" fill="var(--acc)"/>
-      <g data-k="P">${rowsP.map((r, i) => `<g transform="translate(0 ${i * 40})"><text x="22" y="22" class="tx sm">${r[0]}</text><rect x="260" y="12" width="150" height="10" rx="5" fill="#243442"/><rect data-k="cpu${i}" x="260" y="12" width="60" height="10" rx="5" fill="var(--acc)"/><text x="430" y="22" class="dim sm">${r[2]}</text></g>`).join("")}</g>
-      <g data-k="F"><rect x="22" y="0" width="516" height="64" rx="12" fill="none" stroke="#3A5064" stroke-dasharray="6 5"/><text x="280" y="38" text-anchor="middle" class="dim sm">파일을 끌어다 놓으세요</text>
-        <g data-k="f1"><rect x="22" y="80" width="516" height="44" rx="9" fill="var(--acc)" opacity=".2"/><text x="40" y="107" class="tx sm b">EXCEL.EXE</text><text x="150" y="107" class="dim xs">PID 4128</text><text x="518" y="107" text-anchor="end" fill="var(--acc)" class="sm b">이 파일을 잡고 있어요</text></g>
-        <g data-k="f2"><rect x="22" y="132" width="516" height="44" rx="9" class="bar"/><text x="40" y="159" class="tx sm">OneDrive.exe</text><text x="150" y="159" class="dim xs">PID 9312</text></g></g>
-      <g data-k="O"><rect x="22" y="0" width="516" height="34" rx="9" fill="#0A1218"/><text data-k="pq" x="38" y="22" class="tx sm"></text>
-        <g data-k="o1"><rect x="22" y="48" width="516" height="40" rx="9" class="bar"/><text x="40" y="73" class="tx sm">:3000</text><text x="140" y="73" class="dim sm">vite</text></g>
-        <g data-k="o2"><rect x="22" y="94" width="516" height="40" rx="9" fill="var(--acc)" opacity=".22"/><text x="40" y="119" class="tx sm b">:8080</text><text x="140" y="119" class="tx sm b">node.exe</text><text x="518" y="119" text-anchor="end" fill="var(--acc)" class="sm b">열고 있는 프로세스</text></g>
-        <g data-k="o3"><rect x="22" y="140" width="516" height="40" rx="9" class="bar"/><text x="40" y="165" class="tx sm">:5432</text><text x="140" y="165" class="dim sm">postgres</text></g></g>
-      <g data-k="H"><text x="22" y="14" class="dim xs">시스템 CPU</text>
-        ${["1시간", "24시간", "7일"].map((n, i) => `<g transform="translate(${400 + i * 46} -6)"><rect width="42" height="22" rx="11" ${i === 1 ? 'fill="var(--acc)"' : 'fill="#243442"'}/><text x="21" y="15" text-anchor="middle" ${i === 1 ? 'fill="#10272E"' : 'class="dim"'} class="xs b">${n}</text></g>`).join("")}
-        <g transform="translate(22 30)"><path data-k="area" d="${hist} L506 120 L0 120Z" fill="var(--acc)" opacity="0"/><path data-k="line" d="${hist}" fill="none" stroke="var(--acc)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><circle data-k="peak" cx="276" cy="22" r="7" fill="#fff" stroke="var(--acc)" stroke-width="3"/></g>
-        <g data-k="tip"><rect x="0" y="0" width="200" height="62" rx="10" fill="#101A22" stroke="var(--acc)"/><text x="12" y="20" class="dim xs">이 시간대 자원 순위</text><text x="12" y="38" class="tx sm b">1  Code.exe</text><text x="12" y="54" class="tx sm">2  chrome.exe</text></g></g>
-      <g data-k="drag"><rect x="-34" y="-22" width="68" height="44" rx="8" fill="#1D6F42"/><text y="6" text-anchor="middle" fill="#fff" class="sm b">보고서.xlsx</text></g>`);
+  /* ---------- Myorb: 복사 → 출처와 함께 저장 → 초성으로 찾아 붙여넣기 ---------- */
+  S.myorb = (root, a) => {
+    const c0 = a.color[0], c1 = a.color[1], gid = "gm-" + a.id;
+    const rows = [["TXT", c0, "서울특별시 중구 세종대로 110", "Chrome · 지도"], ["CMD", "#7B86FF", "npm run build", "명령 프롬프트 · my-website"], ["URL", "#0FC2A8", "https://ko.wikipedia.org/", "Chrome · 위키백과"], ["TXT", c0, "회의록 초안 · 금요일 15시", "Outlook · 주간 회의"]];
+    const row = i => `<g data-k="r${i}"><rect data-k="rb${i}" width="380" height="58" rx="14" fill="${WHITE}" stroke="${INK}" stroke-width="3"/>${R(10, 11, 46, 36, 9, rows[i][1], 3)}${TX(33, 36, rows[i][0], 16, { w: 800, anchor: "middle" })}${TX(68, 27, rows[i][2], 21, { w: 800 })}${TX(68, 49, rows[i][3], 16, { w: 600, op: .62 })}</g>`;
+    const memoText = "회의록 초안 · 금요일 15시";
+    root.innerHTML = shell("myorb", "#FFF6E4", `<defs>${grad(a, gid)}</defs>
+      <g data-k="page">${SH(0, 0, 330, 204, 20, WHITE)}<path d="M2 36 V22 A20 20 0 0 1 22 2 H308 A20 20 0 0 1 328 22 V36 Z" fill="${c1}"/><path d="M2 36 H328" stroke="${INK}" stroke-width="4"/>${TX(18, 28, "Chrome · 지도", 18, { w: 800 })}
+        <rect x="18" y="58" width="220" height="12" rx="6" fill="${INK}" opacity=".13"/><rect data-k="sel" x="14" y="86" width="0" height="42" rx="8" fill="${c0}" opacity=".5"/>${TX(18, 116, "서울특별시 중구 세종대로 110", 22, { w: 700 })}<rect x="18" y="148" width="270" height="12" rx="6" fill="${INK}" opacity=".13"/><rect x="18" y="172" width="180" height="12" rx="6" fill="${INK}" opacity=".13"/></g>
+      <g data-k="ks">${KEY("kc1", 0, 0, 84, "Ctrl", 22)}${KEY("kc2", 100, 0, 50, "C", 24)}</g>
+      <g data-k="fly">${R(-112, -20, 224, 40, 20, c0)}${TX(0, 7, "서울특별시 중구 세종…", 19, { w: 800, anchor: "middle" })}</g>
+      <g data-k="orb">${mark(a, gid, 1.45)}</g>
+      <g data-k="list">${SH(0, 0, 408, 320, 22, PAPER)}${TX(22, 36, "클립보드 기록", 22, { w: 800, k: "lt" })}
+        <g data-k="sf">${R(12, 8, 384, 40, 20, WHITE, 3)}<circle cx="38" cy="27" r="8" fill="none" stroke="${INK}" stroke-width="3"/><path d="M44 33 L51 40" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>${TX(64, 36, "", 22, { w: 800, k: "sq" })}</g>
+        ${[0, 1, 2, 3].map(row).join("")}
+        <g data-k="one"><circle r="17" fill="${INK}"/>${TX(0, 8, "1", 22, { w: 800, anchor: "middle", fill: PAPER })}</g></g>
+      <g data-k="stamp">${R(-55, -15, 110, 30, 15, INK, 3)}${TX(0, 6, "출처 저장", 18, { w: 800, anchor: "middle", fill: PAPER })}</g>
+      <g data-k="ks3">${KEY("k3a", 0, 0, 62, "Ctrl", 19)}${KEY("k3b", 70, 0, 52, "Alt", 19)}${KEY("k3c", 130, 0, 42, "V", 22)}</g>
+      <g data-k="ks4">${KEY("k4", 0, 0, 50, "1", 24)}</g>
+      <g data-k="memo"><g transform="rotate(-2)">${SH(0, 0, 300, 118, 14, "#FFE98A")}${TX(18, 30, "메모", 17, { w: 800, op: .6 })}${TX(18, 72, "", 23, { w: 800, k: "mt" })}</g></g>
+    `);
     const k = keys(root);
-    put(k.W, { x: 40, y: 32 });
-    [k.tab0, k.tab1, k.tab2, k.tab3].forEach(e => e.removeAttribute("transform"));
-    const tabX = [74, 174, 274, 374];
+    const rowY = i => 62 + i * 64;
     return {
-      dur: 10500, still: 9400,
+      dur: 10200, still: 9400,
       steps: [
-        { at: 0, label: "프로세스", d: "CPU·메모리를 프로세스별로, 같은 프로그램은 묶어서 봐요." },
-        { at: 2500, label: "파일 점유", d: "파일을 끌어다 놓으면 그 파일을 잡고 있는 프로세스를 찾아요." },
-        { at: 5400, label: "포트", d: "어느 프로세스가 8080 포트를 열었는지 바로 보여요." },
-        { at: 7900, label: "기록", d: "지난 1시간·24시간·7일, 자원을 많이 쓴 프로세스 순위까지." },
+        { at: 0, label: "복사", d: "평소처럼 Ctrl+C. 구슬이 알아서 삼켜요." },
+        { at: 3300, label: "출처 기록", d: "어느 앱, 어느 창, 어느 웹 주소에서 복사했는지 함께 남아요." },
+        { at: 6600, label: "찾아서 붙여넣기", d: "ㅎㅇㄹ만 쳐도 회의록을 찾고, 숫자 키 한 번이면 붙여넣어요." },
       ],
       render(t) {
-        const tabAt = t < 2500 ? 0 : t < 5400 ? 2 : t < 7900 ? 1 : 3;
-        const sx = tabX[tabAt]; k.ind.setAttribute("x", sx - 34 + 0);
-        [0, 1, 2, 3].forEach(i => { k["tab" + i].setAttribute("x", 74 + i * 100 - 40 - 0); k["tab" + i].style.opacity = i === tabAt ? 1 : .5; });
-        const ix = parseFloat(k.ind.dataset.x || sx - 34); const nx = lerp(ix, sx - 34, .25); k.ind.dataset.x = nx; k.ind.setAttribute("x", nx);
-        const show = (el, on, y = 100) => put(el, { x: 62, y, o: on });
-        show(k.P, tabAt === 0 ? 1 : 0); show(k.F, tabAt === 2 ? 1 : 0); show(k.O, tabAt === 1 ? 1 : 0); show(k.H, tabAt === 3 ? 1 : 0);
-        rowsP.forEach((r, i) => k["cpu" + i].setAttribute("width", Math.max(4, 150 * (r[1] / 100) * (.75 + .25 * Math.sin(t / 380 + i * 1.7)))));
-        const dp = rp(t, 1100, 2500);
-        put(k.drag, { x: lerp(560, 350, ez(dp)), y: lerp(330, 220, ez(dp)) - Math.sin(dp * Math.PI) * 30, s: lerp(1, 1, dp), o: dp > 0 && dp < 1 ? 1 : 0 });
-        put(k.f1, { y: 0, o: 0 }); put(k.f1, { x: 0, y: 0, o: ez(rp(t, 3300, 3800)) * (1 + Math.sin(t / 260) * .08) });
-        put(k.f2, { o: ez(rp(t, 3500, 4000)) });
-        const n = (t >= 5800) + (t >= 6100) + (t >= 6400) + (t >= 6700);
-        k.pq.textContent = "8080".slice(0, n) + (Math.floor(t / 400) % 2 && t > 5600 && t < 7400 ? "|" : "");
-        const f = ez(rp(t, 7000, 7500));
-        put(k.o1, { y: -f * 20, o: 1 - f }); put(k.o3, { y: -f * 70, o: 1 - f }); put(k.o2, { y: -f * 46, o: 1 });
-        k.line.setAttribute("stroke-dashoffset", (1 - ez(rp(t, 8100, 9100))).toFixed(3));
-        k.area.style.opacity = (rp(t, 8900, 9500) * .22).toFixed(3);
-        put(k.peak, { x: 276, y: 22 + 0, s: eb(rp(t, 9100, 9500)) || .001, o: rp(t, 9100, 9200) });
-        k.peak.setAttribute("transform", "");
-        put(k.tip, { x: 22 + 276 - 100 + 62, y: 30 + 22 + 130 - 40, s: eb(rp(t, 9400, 9900)) || .001, o: rp(t, 9400, 9500) });
+        k.G.style.opacity = edge(t, this.dur).toFixed(3);
+        // ---- 1단계
+        const out1 = ez(rp(t, 3300, 3800));
+        put(k.page, { x: 36 - out1 * 420, y: 56, s: eb(rp(t, 0, 500)), o: 1 - out1 });
+        k.sel.setAttribute("width", (ez(rp(t, 600, 1300)) * 300).toFixed(1));
+        put(k.ks, { x: 60 - out1 * 420, y: 296, o: (1 - out1) * rp(t, 900, 1100) });
+        keyDown(k.kc1, t >= 1400 && t < 2100, c1); keyDown(k.kc2, t >= 1550 && t < 2100, c1);
+        const fp = rp(t, 1800, 2500);
+        put(k.fly, { x: lerp(190, 505, ez(fp)), y: lerp(144, 200, ez(fp)) - Math.sin(fp * Math.PI) * 50, s: lerp(1, .22, ez(fp)), o: fp > 0 && fp < 1 ? 1 : 0 });
+        // 구슬: 삼킬 때 찌그러진다
+        const gp = rp(t, 2400, 3000), g = Math.sin(gp * Math.PI) * Math.exp(-gp * 1.2);
+        const ox = lerp(505, 98, ez(rp(t, 3400, 4100))), oy = lerp(200, 112, ez(rp(t, 3400, 4100)));
+        const os = lerp(1, .82, ez(rp(t, 3400, 4100)));
+        k.orb.setAttribute("transform", `translate(${ox.toFixed(1)} ${(oy + Math.sin(t / 500) * 4).toFixed(1)}) scale(${(os * (1 + g * .16)).toFixed(3)} ${(os * (1 - g * .18)).toFixed(3)})`);
+        // ---- 2단계
+        const lin = ez(rp(t, 3700, 4300)), lout = 0;
+        const lpulse = 1 + Math.sin(rp(t, 6700, 7000) * Math.PI) * .03;
+        put(k.list, { x: 200 + (1 - lin) * 440, y: 36, s: lpulse, o: lin });
+        const search = ez(rp(t, 6900, 7200));
+        k.lt.style.opacity = (1 - search).toFixed(3);
+        put(k.sf, { y: (1 - search) * -6, o: search });
+        const q = ["", "ㅎ", "ㅎㅇ", "ㅎㅇㄹ"][(t >= 7350) + (t >= 7650) + (t >= 7950)];
+        k.sq.textContent = q + (search > .9 && Math.floor(t / 380) % 2 === 0 && t < 8600 ? "|" : "");
+        const filt = ez(rp(t, 8250, 8700));
+        for (let i = 0; i < 4; i++) {
+          const nw = i === 0 ? ez(rp(t, 4300, 4800)) : 1;
+          let y = rowY(i), o = lin * nw, s = 1;
+          if (i < 3) { o *= 1 - filt; y -= filt * 10; }
+          else { y = lerp(rowY(3), rowY(0), filt); }
+          if (i === 0) { s = eb(rp(t, 4300, 4800)); y += (1 - nw) * -30; }
+          put(k["r" + i], { x: 14, y, s: i === 0 ? s : 1, o });
+        }
+        k.rb0.setAttribute("fill", t > 4800 && t < 8250 ? c1 : WHITE);
+        k.rb3.setAttribute("fill", filt > .5 ? c1 : WHITE);
+        put(k.stamp, { x: 538, y: 36 + rowY(0) + 48, s: eb(rp(t, 5000, 5450)), r: -6 + Math.sin(rp(t, 5450, 6000) * 14) * 3 * (1 - rp(t, 5450, 6000)), o: (rp(t, 5000, 5100)) * (1 - rp(t, 6500, 6800)) });
+        // ---- 3단계
+        const k3 = rp(t, 6700, 7000);
+        put(k.ks3, { x: 18, y: 212, s: eb(k3), o: k3 > 0 ? 1 : 0 });
+        keyDown(k.k3a, t >= 6900 && t < 7500, c1); keyDown(k.k3b, t >= 6950 && t < 7500, c1); keyDown(k.k3c, t >= 7050 && t < 7500, c1);
+        const k4 = rp(t, 8800, 9050);
+        put(k.ks4, { x: 18, y: 276, s: eb(k4), o: k4 > 0 ? 1 : 0 });
+        keyDown(k.k4, t >= 9000 && t < 9500, c1);
+        put(k.one, { x: 14 + 380 - 28, y: rowY(0) + 29, s: eb(rp(t, 8700, 9000)), o: rp(t, 8700, 8780) });
+        const mp = rp(t, 9100, 9250);
+        put(k.memo, { x: 232, y: 36 + 150, s: eb(mp), o: mp > 0 ? 1 : 0 });
+        k.mt.textContent = memoText.slice(0, Math.floor(rp(t, 9300, 9900) * memoText.length));
+      },
+    };
+  };
+
+  /* ---------- Bifrost: 보이는 창만 → 바로 검색 → 손 떼면 전환 ---------- */
+  S.bifrost = (root, a) => {
+    const c0 = a.color[0], c1 = a.color[1], gid = "gb-" + a.id;
+    const bar = (x, y, w, f = INK, op = .18) => `<rect x="${x}" y="${y}" width="${w}" height="9" rx="4.5" fill="${f}" opacity="${op}"/>`;
+    const body = [
+      `<rect x="-47" y="-52" width="94" height="16" rx="8" fill="${c1}"/>${bar(-47, -22, 94)}${bar(-47, -4, 70)}${bar(-47, 14, 84)}${bar(-47, 32, 50)}`,
+      `${bar(-47, -48, 40, "#FF6F8E", 1)}${bar(-35, -30, 64, "#FFBE55", 1)}${bar(-35, -12, 52, "#0FC2A8", 1)}${bar(-47, 6, 70, "#7B86FF", 1)}${bar(-35, 24, 44, "#FF6F8E", 1)}`,
+      `${TX(-47, -22, "&gt;_", 34, { w: 800, fill: c1 })}${bar(-47, 6, 80, WHITE, .55)}${bar(-47, 24, 56, WHITE, .55)}${bar(-47, 42, 70, WHITE, .55)}`,
+      `<rect x="-47" y="-52" width="94" height="14" rx="7" fill="#FFE680"/>${bar(-47, -22, 90)}${bar(-47, -4, 76)}${bar(-47, 14, 88)}${bar(-47, 32, 40)}`,
+    ];
+    const names = ["Chrome", "VS Code", "터미널", "메모장"];
+    const card = i => `<g data-k="w${i}">${SH(-59, -66, 118, 132, 14, i === 2 ? INK : WHITE, 6)}${body[i]}${i === 2 ? `<rect data-k="sel" x="-67" y="-74" width="134" height="148" rx="20" fill="none" stroke="${c0}" stroke-width="7"/>` : ""}${TX(0, 98, names[i], 21, { w: 800, anchor: "middle" })}</g>`;
+    const ghost = (k, n) => `<g data-k="${k}"><rect x="-62" y="-16" width="124" height="32" rx="16" fill="${WHITE}" stroke="${INK}" stroke-width="3" stroke-dasharray="6 6" opacity=".9"/>${TX(0, 7, n, 19, { w: 700, anchor: "middle" })}</g>`;
+    const bx = [116, 252, 388, 524];
+    root.innerHTML = shell("bifrost", "#F1F2FF", `<defs>${grad(a, gid)}</defs>
+      <g transform="translate(316 232) scale(4.6)" opacity=".16"><g transform="translate(-50 -50)"><path d="${a.path}"${a.transform ? ` transform="${a.transform}"` : ""} fill="none" stroke="${c0}" stroke-width="14" stroke-linecap="round"/></g></g>
+      ${KEY("kAlt", 36, 22, 76, "Alt", 23)}${KEY("kTab", 128, 22, 76, "Tab", 23)}
+      <g data-k="sp">${SH(-170, -23, 340, 46, 23, WHITE, 5)}<circle cx="-138" cy="-2" r="9" fill="none" stroke="${INK}" stroke-width="3.4"/><path d="M-131 5 L-123 13" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/>${TX(-106, 8, "", 25, { w: 800, k: "sq" })}</g>
+      ${[0, 1, 2, 3].map(card).join("")}
+      <g data-k="tb">${R(36, 322, 556, 46, 23, "#E3E6FF", 4)}</g>
+      ${ghost("g0", "Slack")}${ghost("g1", "Excel")}
+      <g data-k="x0"><circle r="14" fill="#FF3D63" stroke="${INK}" stroke-width="3"/><path d="M-5 -5 L5 5 M5 -5 L-5 5" stroke="${WHITE}" stroke-width="3.4" stroke-linecap="round"/></g>
+      <g data-k="x1"><circle r="14" fill="#FF3D63" stroke="${INK}" stroke-width="3"/><path d="M-5 -5 L5 5 M5 -5 L-5 5" stroke="${WHITE}" stroke-width="3.4" stroke-linecap="round"/></g>
+      <g data-k="st"><rect x="-96" y="-18" width="192" height="36" rx="18" fill="${INK}"/>${TX(0, 7, "최소화는 빼요", 20, { w: 800, anchor: "middle", fill: PAPER })}</g>
+      <g data-k="pop">${[0, 1, 2, 3, 4, 5].map(i => `<path d="M0 -112 L0 -138" transform="rotate(${i * 60 + 15})" stroke="${c0}" stroke-width="7" stroke-linecap="round"/>`).join("")}</g>
+      <g data-k="sw">${R(-70, -26, 140, 52, 26, c0, 4)}${TX(0, 10, "전환!", 29, { w: 800, anchor: "middle", fill: WHITE })}</g>
+    `);
+    const k = keys(root);
+    return {
+      dur: 9600, still: 8600,
+      steps: [
+        { at: 0, label: "보이는 창만", d: "Alt+Tab을 누르면 지금 보이는 창만 나와요. 최소화한 창은 빠져요." },
+        { at: 3000, label: "바로 검색", d: "전환하는 중에 바로 타이핑하면 돼요. 한글도 돼요." },
+        { at: 6200, label: "손 떼면 전환", d: "Alt에서 손을 떼는 순간 그 창으로 넘어가요." },
+      ],
+      render(t) {
+        k.G.style.opacity = edge(t, this.dur).toFixed(3);
+        const altOn = t >= 450 && t < 6400;
+        keyDown(k.kAlt, altOn, c1);
+        keyDown(k.kTab, (t >= 800 && t < 1050) || (t >= 3100 && t < 3350), c1);
+        const keyFade = 1 - ez(rp(t, 6700, 7100));
+        k.kAlt.parentNode.style.opacity = keyFade.toFixed(3); k.kTab.parentNode.style.opacity = keyFade.toFixed(3);
+        const dim = ez(rp(t, 4200, 4650)), zoom = eb(rp(t, 6500, 7200));
+        for (let i = 0; i < 4; i++) {
+          const p = rp(t, 700 + i * 150, 1150 + i * 150);
+          let x = bx[i], y = 168, s = eb(p), o = p > 0 ? 1 : 0;
+          if (i === 2) { x = lerp(x, 316, zoom); y = lerp(168 - 12 * dim, 180, zoom); s *= lerp(1 + .1 * dim, 1.8, zoom); }
+          else { s *= lerp(1, .86, dim); o *= lerp(1, .32, dim) * (1 - rp(t, 6400, 6800)); }
+          put(k["w" + i], { x, y, s, o });
+        }
+        k.sel.style.opacity = (ez(rp(t, 4500, 4800)) * (1 - zoom * .7)).toFixed(3);
+        // 최소화한 창은 들어오지 못한다
+        const tbo = (1 - rp(t, 6000, 6400)) * rp(t, 500, 800);
+        put(k.tb, { o: tbo });
+        const hop = (t0) => { const p = rp(t, t0, t0 + 800); return p > 0 && p < 1 ? Math.sin(p * Math.PI) : 0; };
+        const h0 = hop(1500), h1 = hop(1950);
+        put(k.g0, { x: 190, y: 345 - h0 * 50, o: tbo }); put(k.g1, { x: 442, y: 345 - h1 * 50, o: tbo });
+        put(k.x0, { x: 190 + 64, y: 345 - h0 * 50 - 18, s: eb(rp(t, 1700, 1900)), o: h0 > 0 ? tbo : 0 });
+        put(k.x1, { x: 442 + 64, y: 345 - h1 * 50 - 18, s: eb(rp(t, 2150, 2350)), o: h1 > 0 ? tbo : 0 });
+        put(k.st, { x: 316, y: 295, s: eb(rp(t, 2800, 3200)), r: -2, o: rp(t, 2800, 2900) * (1 - rp(t, 3700, 4000)) * tbo });
+        // 검색
+        const spOn = eb(rp(t, 3300, 3650));
+        put(k.sp, { x: 420, y: 46, s: spOn, o: (t > 3300 ? 1 : 0) * keyFade });
+        const q = ["", "터", "터미"][(t >= 3900) + (t >= 4150)];
+        k.sq.textContent = q + (Math.floor(t / 380) % 2 === 0 && t < 6400 && t > 3600 ? "|" : "");
+        // 전환
+        put(k.pop, { x: 316, y: 192, s: lerp(.5, 1, ez(rp(t, 6900, 7400))), o: rp(t, 6900, 7000) * (1 - rp(t, 7500, 8000)) });
+        put(k.sw, { x: 486, y: 70, s: eb(rp(t, 7100, 7500)), r: -8, o: rp(t, 7100, 7200) });
+      },
+    };
+  };
+
+  /* ---------- Wally: 파일을 잡은 프로세스 → 포트 → 기록 ---------- */
+  S.wally = (root, a) => {
+    const c0 = a.color[0], c1 = a.color[1];
+    const N = 36, pts = [];
+    for (let i = 0; i <= N; i++) { const u = i / N; const v = .30 + .08 * Math.sin(u * 11) + .05 * Math.sin(u * 27 + 1) + .62 * Math.exp(-Math.pow((u - .72) / .045, 2)); pts.push([84 + u * 460, 316 - v * 190]); }
+    const lineD = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+    const areaD = lineD + ` L544 316 L84 316 Z`;
+    const peak = pts.reduce((m, p) => (p[1] < m[1] ? p : m), pts[0]);
+    const seg = ["1시간", "24시간", "7일"];
+    root.innerHTML = shell("wally", "#FFF3F1", `
+      <g data-k="g1">
+        <rect data-k="zone" x="296" y="52" width="324" height="270" rx="28" fill="${c1}" fill-opacity=".28" stroke="${INK}" stroke-width="4" stroke-dasharray="4 12" stroke-linecap="round"/>
+        ${TX(458, 98, "파일을 여기로", 24, { w: 800, anchor: "middle", k: "zl" })}
+        <g data-k="file"><path d="M0 0 H76 L110 34 V140 H0 Z" fill="${WHITE}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M76 0 V34 H110" fill="none" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>${R(14, 62, 82, 36, 9, "#33C27A", 3)}${TX(55, 88, "xlsx", 21, { w: 800, anchor: "middle", fill: WHITE })}${TX(55, 166, "보고서.xlsx", 20, { w: 800, anchor: "middle" })}
+          <g data-k="lock" transform="translate(70 96)"><path d="M6 12 V6 A10 10 0 0 1 26 6 V12" fill="none" stroke="${INK}" stroke-width="5"/>${R(0, 12, 32, 26, 7, c0, 4)}</g></g>
+        <g data-k="cur"><path d="M0 0 L0 30 L9 22 L16 38 L24 34 L17 19 L29 18 Z" fill="${INK}" stroke="${WHITE}" stroke-width="3" stroke-linejoin="round"/></g>
+        <g data-k="proc">${SH(0, 0, 168, 74, 16, WHITE, 5)}${TX(84, 34, "EXCEL.EXE", 24, { w: 800, anchor: "middle" })}${TX(84, 58, "PID 4120", 17, { w: 700, anchor: "middle", op: .6 })}</g>
+      </g>
+      <g data-k="g2">
+        <path data-k="cord" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>
+        <g data-k="port">${SH(0, 0, 170, 170, 24, WHITE, 6)}${R(10, 36, 40, 16, 8, INK, 0)}${R(10, 118, 40, 16, 8, INK, 0)}${TX(112, 98, "8080", 38, { w: 800, anchor: "middle" })}${TX(112, 128, "PORT", 17, { w: 800, anchor: "middle", op: .5 })}</g>
+        <g data-k="plug"><rect x="196" y="26" width="38" height="14" rx="5" fill="${INK}"/><rect x="196" y="62" width="38" height="14" rx="5" fill="${INK}"/>${SH(0, 0, 200, 100, 20, c0, 6)}${TX(100, 46, "node.exe", 27, { w: 800, anchor: "middle" })}${TX(100, 74, "PID 7316", 17, { w: 700, anchor: "middle", op: .65 })}</g>
+        <g data-k="spark">${[0, 1, 2, 3, 4].map(i => `<path d="M0 -22 L0 -40" transform="rotate(${i * 72 - 24})" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`).join("")}</g>
+      </g>
+      <g data-k="g3">
+        <g data-k="segw">${SH(0, 0, 330, 46, 23, WHITE, 5)}<rect data-k="segh" x="4" y="4" width="104" height="38" rx="19" fill="${c0}" stroke="${INK}" stroke-width="3"/>${seg.map((s, i) => TX(58 + i * 107, 31, s, 21, { w: 800, anchor: "middle" })).join("")}</g>
+        <g data-k="chart">${SH(0, 0, 524, 236, 22, WHITE, 6)}${[1, 2, 3].map(i => `<path d="M24 ${i * 56 + 12} H500" stroke="${INK}" stroke-width="2" opacity=".1"/>`).join("")}</g>
+        <path data-k="area" d="${areaD}" fill="${c1}" opacity="0"/>
+        <path data-k="line" d="${lineD}" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+        <g data-k="dot"><circle r="11" fill="${c0}" stroke="${INK}" stroke-width="4"/></g>
+        <g data-k="tip">${SH(-210, 12, 200, 92, 16, WHITE, 5)}${TX(-196, 46, "자원 많이 쓴 순위", 17, { w: 700, op: .6 })}${TX(-196, 70, "1위  chrome.exe", 21, { w: 800 })}${TX(-196, 94, "2위  node.exe", 21, { w: 700 })}</g>
+      </g>
+    `);
+    const k = keys(root);
+    const fx = 320, fy = 118;
+    return {
+      dur: 10200, still: 9000,
+      steps: [
+        { at: 0, label: "파일 점유", d: "파일을 끌어다 놓으면 그 파일을 잡고 있는 프로세스를 찾아요." },
+        { at: 3300, label: "포트", d: "8080 포트를 누가 열었는지 바로 보여줘요." },
+        { at: 6700, label: "기록", d: "1시간·24시간·7일 기록에서 자원을 많이 쓴 프로세스 순위를 봐요." },
+      ],
+      render(t) {
+        k.G.style.opacity = edge(t, this.dur).toFixed(3);
+        const o1 = (1 - rp(t, 3100, 3400)), o2 = rp(t, 3500, 3800) * (1 - rp(t, 6500, 6800)), o3 = rp(t, 6900, 7200);
+        k.g1.style.opacity = o1.toFixed(3); k.g2.style.opacity = o2.toFixed(3); k.g3.style.opacity = o3.toFixed(3);
+        // 1: 끌어다 놓기
+        const dp = rp(t, 700, 1900), de = ez(dp);
+        const fxp = lerp(54, fx, de), fyp = lerp(130, fy, de) - Math.sin(dp * Math.PI) * 34;
+        const landed = rp(t, 1900, 2200);
+        put(k.file, { x: fxp, y: fyp, s: 1 + Math.sin(landed * Math.PI) * .05, r: dp < 1 ? lerp(-8, 0, de) + Math.sin(dp * 9) * 3 * (1 - dp) : 0, o: eb(rp(t, 0, 400)) > 0 ? 1 : 0 });
+        put(k.cur, { x: fxp + 84, y: fyp + 22, s: 1 - landed * .0, o: t > 400 && t < 2300 ? 1 : 0 });
+        k.zl.style.opacity = (1 - ez(rp(t, 1900, 2200))).toFixed(3);
+        k.zone.setAttribute("stroke-dasharray", t > 1900 ? "none" : "4 12");
+        k.zone.setAttribute("fill-opacity", t > 1900 ? .5 : .28);
+        put(k.lock, { x: 70, y: 96, s: eb(rp(t, 2100, 2450)), o: rp(t, 2100, 2200) });
+        k.lock.setAttribute("transform", `translate(${(70 + 16 - 16 * eb(rp(t, 2100, 2450))).toFixed(1)} ${(96 + 19 - 19 * eb(rp(t, 2100, 2450))).toFixed(1)}) scale(${Math.max(.001, eb(rp(t, 2100, 2450))).toFixed(3)})`);
+        put(k.proc, { x: 440 + (1 - ez(rp(t, 2350, 2800))) * 60, y: 150, s: eb(rp(t, 2350, 2800)), o: rp(t, 2350, 2450) });
+        // 2: 포트
+        const pl = ez(rp(t, 3700, 4500));
+        const plugX = lerp(-170, 156, pl), bump = Math.sin(rp(t, 4500, 4800) * Math.PI);
+        put(k.port, { x: 376 + bump * 3, y: 104, o: 1 });
+        put(k.plug, { x: plugX, y: 140, o: 1 });
+        k.cord.setAttribute("d", `M${plugX.toFixed(1)} 190 C${(plugX - 70).toFixed(1)} 190 ${(plugX - 40).toFixed(1)} 300 -30 290`);
+        const sp = rp(t, 4500, 5200);
+        put(k.spark, { x: 392, y: 190, s: .6 + sp * 1.1, r: sp * 20, o: sp > 0 && sp < 1 ? 1 - sp : 0 });
+        // 3: 기록
+        put(k.segw, { x: 60, y: 38, s: eb(rp(t, 7000, 7350)), o: o3 });
+        const ph = t < 7700 ? 0 : t < 8200 ? ez(rp(t, 7700, 8100)) * 1 : 1;
+        k.segh.setAttribute("x", (4 + ph * 107).toFixed(1));
+        put(k.chart, { x: 60, y: 96 + (1 - ez(rp(t, 7100, 7500))) * 30, o: o3 });
+        k.line.setAttribute("stroke-dashoffset", (1 - ez(rp(t, 7800, 8900))).toFixed(3));
+        k.area.style.opacity = (rp(t, 8700, 9300) * .45).toFixed(3);
+        put(k.dot, { x: peak[0] + 60 - 60, y: peak[1] + 96 - 96, s: eb(rp(t, 8850, 9150)), o: rp(t, 8850, 8950) });
+        put(k.tip, { x: peak[0] - 22, y: peak[1] - 6, s: eb(rp(t, 9150, 9550)), o: rp(t, 9150, 9250) });
       },
     };
   };
