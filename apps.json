@@ -67,8 +67,8 @@
     "repo": "Digoro/myorb",
     "status": "soon",
     "color": [
-      "#F59E0B",
-      "#FFE08A"
+      "#F08A2E",
+      "#FFDD8A"
     ],
     "screen": "assets/apps/myorb/screen.webp",
     "screenAlt": "myorb 기록 화면 시안",
