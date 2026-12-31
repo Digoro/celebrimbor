@@ -25,6 +25,7 @@ h1{margin:0;font-size:clamp(40px,6vw,88px);line-height:1;word-break:keep-all}
 .name{font-size:clamp(40px,4.7vw,68px);line-height:1}
 .t{font-size:18px}.d{font-size:14px;color:#7F929A;margin-top:6px}
 .btn{justify-self:end;color:#fff;font-weight:700;font-size:15px;padding:13px 24px;border-radius:999px;white-space:nowrap;transition:filter .2s,transform .2s}
+.btn.soon{background:transparent!important;border:1px solid #2C3644;color:var(--mute);font-weight:600;padding:12px 23px}
 .btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
 .row.next{grid-template-columns:90px 120px 1fr;border-top:1px dashed #36454C;color:var(--dim)}
 .row.next:hover{background:none}
@@ -37,6 +38,7 @@ footer{margin-top:auto;padding-top:36px;padding-bottom:36px;display:flex;justify
 .app .row{border-top:0}
 .detail{display:grid;grid-template-columns:1.5fr 1fr;gap:48px;align-items:center;padding-left:234px}
 .shot{margin:0}
+.shot figcaption{margin-top:12px;font-size:13px;color:var(--dim)}
 .shot img{width:100%;height:auto;display:block;border-radius:16px;border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.45)}
 .feat{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:18px}
 .feat li{word-break:keep-all;position:relative;padding-left:22px;font-size:16px;line-height:1.6;color:#C9D4D8}

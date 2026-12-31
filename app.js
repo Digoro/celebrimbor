@@ -14,11 +14,13 @@
       `<img class="mk" src="assets/apps/${esc(a.id)}/mark.svg" alt="${esc(a.name)} 마크">` +
       `<div class="name">${esc(a.name)}</div>` +
       `<div class="info"><div class="t">${esc(a.tagline)}</div><div class="d">${esc(a.description)}</div></div>` +
-      `<a class="btn" style="background:${grad}" href="https://github.com/${esc(a.repo)}/releases/latest" target="_blank" rel="noopener">다운로드 →</a>` +
+      (a.status === "soon"
+        ? `<span class="btn soon">곧 공개</span>`
+        : `<a class="btn" style="background:${grad}" href="https://github.com/${esc(a.repo)}/releases/latest" target="_blank" rel="noopener">다운로드 →</a>`) +
       `</div>`;
     if (a.screen || (a.features && a.features.length)) {
       html += `<div class="detail">`;
-      if (a.screen) html += `<figure class="shot"><img src="${esc(a.screen)}" alt="${esc(a.screenAlt || a.name)}" loading="lazy"></figure>`;
+      if (a.screen) html += `<figure class="shot"><img src="${esc(a.screen)}" alt="${esc(a.screenAlt || a.name)}" loading="lazy">${a.screenNote ? `<figcaption>${esc(a.screenNote)}</figcaption>` : ""}</figure>`;
       if (a.features && a.features.length) {
         html += `<ul class="feat" style="--c:${esc(a.color[0])}">` + a.features.map(f => `<li>${esc(f)}</li>`).join("") + `</ul>`;
       }
