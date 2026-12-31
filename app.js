@@ -31,8 +31,8 @@
         `<div class="head">${mark(a)}<h2 class="name">${esc(a.name)}</h2></div>` +
         `<span class="tag">${esc(a.tagline)}</span>` +
         `<p class="desc">${esc(a.description)}</p>` +
-        `<ul class="feat">${a.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` +
-        `<a class="btn" href="https://github.com/${esc(a.repo)}/releases/latest" target="_blank" rel="noopener">다운로드 →</a>` +
+        `<ul class="feat">${a.features.map((f, k) => `<li style="--k:${k}">${esc(f)}</li>`).join("")}</ul>` +
+        `<a class="btn" href="https://github.com/${esc(a.repo)}/releases/latest" target="_blank" rel="noopener">다운로드 <span>→</span></a>` +
       `</div>` +
       `<div class="vis${duo ? " duo" : ""}">${mark(a, { cls: "wm" })}${shots}</div>`;
     list.appendChild(wrap);
@@ -44,6 +44,37 @@
   list.appendChild(next);
 
   document.getElementById("names").textContent = apps.map(a => a.name).join(" · ");
+
+
+  // 제목 글자가 한 글자씩 튀어 오르게
+  const h1 = document.getElementById("h1");
+  if (h1 && !reduce) {
+    let n = 0;
+    const split = node => [...node.childNodes].forEach(ch => {
+      if (ch.nodeType === 3) {
+        const f = document.createDocumentFragment();
+        [...ch.textContent].forEach(c => { if (c === " ") { f.appendChild(document.createTextNode(" ")); return; } const s = document.createElement("span"); s.className = "ch"; s.setAttribute("aria-hidden", "true"); s.style.setProperty("--n", n++); s.textContent = c; f.appendChild(s); });
+        ch.replaceWith(f);
+      } else if (ch.nodeType === 1 && ch.tagName !== "I" && ch.tagName !== "BR") split(ch);
+    });
+    split(h1);
+  }
+
+  // 히어로에 떠 있는 마크들
+  const stage = document.getElementById("stage");
+  const spots = { bifrost: ["4%", "6%", 190, 30, 5.2, -6, 8], beluga: ["46%", "0%", 160, 18, 6.4, 7, 14], wally: ["40%", "74%", 150, 40, 4.8, -5, 10], myorb: ["60%", "46%", 200, 24, 5.8, 8, 22] };
+  stage.innerHTML = apps.map((a, i) => {
+    const s = spots[a.id] || ["10%", "10%", 150, 20, 5, 5, 0];
+    return `<div class="fm draw" style="--x:${s[0]};--y:${s[1]};--s:${s[2]}px;--d:${s[3]};--t:${s[4]}s;--r:${s[5]}deg;--dl:-${s[6] / 4}s">${mark(a, { grad: true })}</div>`;
+  }).join("");
+
+  // 흐르는 띠
+  const track = document.getElementById("track");
+  const unit = apps.map(a => `<span>${mark(a, { grad: true })}${esc(a.name)}</span>`).join("") ;
+  const phrase = `<span>Built, not explained.</span>`;
+  const one = apps.map(a => `${phrase}<span>${mark(a, { grad: true })}</span>`).join("");
+  track.innerHTML = one + one + one + one;
+  track.querySelectorAll(".mk").forEach(m => m.classList.add("on"));
 
   // 그려지는 애니메이션과 등장 효과
   const draws = [...document.querySelectorAll(".draw")];
@@ -65,4 +96,44 @@
   [...draws].filter(d => !d.closest(".reveal")).forEach(d => io2.observe(d));
   // 취소선은 처음 화면에서 살짝 늦게 그린다
   if (strike) { setTimeout(() => strike.classList.add("on"), 500); }
+
+  // 스크롤과 마우스에 반응하는 움직임
+  const cards = [...document.querySelectorAll(".card")];
+  let mx = 0, my = 0, tx = 0, ty = 0, x = 0, lastY = scrollY, vel = 0, tw = 0;
+  addEventListener("pointermove", e => { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; }, { passive: true });
+  cards.forEach(c => {
+    const v = c.querySelector(".vis");
+    c.addEventListener("pointermove", e => {
+      const r = c.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
+      v.style.setProperty("--ry", (px * 9).toFixed(2) + "deg");
+      v.style.setProperty("--rx", (-py * 7).toFixed(2) + "deg");
+    }, { passive: true });
+    c.addEventListener("pointerleave", () => { v.style.setProperty("--ry", "0deg"); v.style.setProperty("--rx", "0deg"); });
+  });
+  const tick = () => {
+    mx += (tx - mx) * .06; my += (ty - my) * .06;
+    stage.style.setProperty("--mx", mx.toFixed(3));
+    stage.style.setProperty("--my", my.toFixed(3));
+    stage.style.setProperty("--sy", scrollY);
+    const dy = scrollY - lastY; lastY = scrollY; vel += (dy - vel) * .12;
+    x -= 0.9 + Math.min(Math.abs(vel), 40) * .35;
+    tw = tw || track.scrollWidth / 4;
+    if (x <= -tw) x += tw;
+    track.style.transform = `translateX(${x}px)`;
+    const vh = innerHeight;
+    cards.forEach((c, i) => {
+      const next = cards[i + 1];
+      if (next && innerWidth > 900) {
+        const t = next.getBoundingClientRect().top;
+        const p = Math.min(1, Math.max(0, 1 - (t - 40) / (vh * .8)));
+        c.style.setProperty("--sc", (1 - p * .06).toFixed(4));
+        c.style.setProperty("--dim", (p * .22).toFixed(3));
+      }
+      const r = c.getBoundingClientRect();
+      c.style.setProperty("--py", (((r.top + r.height / 2) - vh / 2) * -.12).toFixed(1) + "px");
+    });
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
 })();
